@@ -1,21 +1,27 @@
-import { useEffect } from "react";
+import { useEffect, useState, useCallback, lazy, Suspense } from "react";
+import PropTypes from "prop-types";
 import { Routes, Route, useLocation } from "react-router-dom";
+import { MotionConfig } from "framer-motion";
 import HeroSection from "./modules/HeroSection/HeroSection";
 import Navbar from "./modules/Navbar/Navbar";
 import Skills from "./modules/Skills/Skills";
 import Projects from "./modules/Projects/Projects";
 import AboutSection from "./modules/AboutSection/AboutSection";
-import AboutPage from "./modules/AboutPage/AboutPage";
+import MangaChapterSpine from "./components/MangaChapterSpine/MangaChapterSpine";
+import DomainExpansion from "./components/DomainExpansion/DomainExpansion";
+import Footer from "./components/Footer/Footer";
 import { scrollToSection } from "./utils/scrollToSection";
 import { useDocumentMeta } from "./hooks/useDocumentMeta";
 
-const LandingPage = () => {
+const AboutPage = lazy(() => import("./modules/AboutPage/AboutPage"));
+
+const LandingPage = ({ showDomain, onDomainComplete, onReplayDomain }) => {
   const location = useLocation();
 
   useDocumentMeta({
-    title: "Sonal Sai - Full Stack & Frontend Developer",
+    title: "Sonal Sai — Full Stack Software Engineer",
     description:
-      "Sonal Sai is a frontend-focused full stack developer in Thrissur, Kerala, building accessible React interfaces and real-time applications with Node.js, Python, and WebSockets.",
+      "Full-stack software engineer building scalable React 19, TypeScript, Python, and real-time web applications alongside DevSecOps and Android projects.",
     path: "/",
   });
 
@@ -24,43 +30,73 @@ const LandingPage = () => {
       setTimeout(() => {
         scrollToSection(location.state.scrollTo);
       }, 100);
-      // Clear state to prevent scroll on refresh would require useNavigate but this is simple enough
       window.history.replaceState({}, document.title);
     }
   }, [location]);
 
   return (
-    <main role="main">
+    <>
+      {showDomain && <DomainExpansion onComplete={onDomainComplete} />}
+      <MangaChapterSpine ready={!showDomain} />
       <header role="banner">
         <Navbar />
       </header>
-      <section aria-label="Hero Section">
-        <HeroSection />
-      </section>
-      <section aria-label="About Section">
+      <main role="main">
+        <HeroSection heroReady={!showDomain} onReplayDomain={onReplayDomain} />
         <AboutSection />
-      </section>
-      <section aria-label="Skills Section">
         <Skills />
-      </section>
-      <section aria-label="Projects Section">
         <Projects />
-      </section>
-    </main>
+      </main>
+      <Footer />
+    </>
   );
 };
 
+LandingPage.propTypes = {
+  showDomain: PropTypes.bool.isRequired,
+  onDomainComplete: PropTypes.func.isRequired,
+  onReplayDomain: PropTypes.func.isRequired,
+};
+
 function App() {
-  // Scroll to top on page load/refresh
+  const [showDomain, setShowDomain] = useState(true);
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
+  const handleDomainComplete = useCallback(() => {
+    setShowDomain(false);
+  }, []);
+
+  const handleReplayDomain = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    setShowDomain(true);
+  }, []);
+
   return (
-    <Routes>
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/about" element={<AboutPage />} />
-    </Routes>
+    <MotionConfig reducedMotion="user">
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <LandingPage
+              showDomain={showDomain}
+              onDomainComplete={handleDomainComplete}
+              onReplayDomain={handleReplayDomain}
+            />
+          }
+        />
+        <Route
+          path="/about"
+          element={
+            <Suspense fallback={null}>
+              <AboutPage />
+            </Suspense>
+          }
+        />
+      </Routes>
+    </MotionConfig>
   );
 }
 

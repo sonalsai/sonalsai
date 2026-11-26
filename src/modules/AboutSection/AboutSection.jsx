@@ -1,106 +1,73 @@
 import { motion } from "framer-motion";
 import { BsArrowRight } from "react-icons/bs";
 import { Link } from "react-router-dom";
+import LiquidLogo from "../../components/LiquidLogo/LiquidLogo";
+import MangaPanel from "../../components/MangaPanel/MangaPanel";
+import { storyActs } from "../../constants/data";
 import styles from "./AboutSection.module.scss";
-import { useState } from "react";
+import { inkSpring, viewportOnce } from "../../utils/mangaMotion";
+
+const WIPE_DIRECTIONS = ["left", "bottom", "right"];
+const PANEL_SFX = ["ドン!", "ゴゴゴ...", "スッ!"];
 
 const AboutSection = () => {
-  // State to manage the sequence strictly
-  const [isGreetingComplete, setIsGreetingComplete] = useState(false);
-
   return (
     <section className={styles.about} id="about">
-      <div className={styles.background}>
-        <div className={styles.blob} />
-      </div>
-
+      <div className={styles.halftoneCorner} aria-hidden="true" />
       <div className={styles.container}>
+        {/* Chapter 02 Masthead */}
         <motion.div
-          className={styles.contentWrapper}
-          initial="initial"
-          whileInView="animate"
-          viewport={{ once: true, amount: 0.5 }}
+          className={styles.chapterHeader}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={viewportOnce}
+          transition={inkSpring}
         >
-          {/* Greeting Animation */}
-          <motion.div
-            className={styles.greetingWrapper}
-            style={{
-              position: isGreetingComplete ? "relative" : "absolute",
-              width: "100%", // Ensure it keeps width when switching
-            }}
-            variants={{
-              initial: {
-                opacity: 0,
-                scale: 0.8,
-                top: "50%",
-                y: "-50%",
-                // positioning handled by style prop/state
-              },
-              animate: {
-                opacity: 1,
-                scale: 1,
-                top: "0%",
-                y: "0%",
-                transition: {
-                  opacity: { duration: 0.8, ease: "easeOut" },
-                  scale: { duration: 0.8, ease: "easeOut" },
-                  top: {
-                    duration: 0.7,
-                    delay: 1.5,
-                    ease: [0.25, 0.1, 0.25, 1.0],
-                  },
-                  y: {
-                    duration: 0.7,
-                    delay: 1.5,
-                    ease: [0.25, 0.1, 0.25, 1.0],
-                  },
-                },
-              },
-            }}
-            onAnimationComplete={(definition) => {
-              // Only trigger on the main animation completion
-              if (definition === "animate") {
-                setIsGreetingComplete(true);
-              }
-            }}
-          >
-            <h2 className={styles.greeting}>Hi, I’m Sonal Sai</h2>
-          </motion.div>
+          <div className={styles.mastheadLeft}>
+            <LiquidLogo size={54} />
+            <div>
+              <span className={styles.kicker}>
+                {"CHAPTER 02 // 物語 — ORIGIN STORY"}
+              </span>
+              <h2 className={styles.title}>THE ENGINEERING ARC</h2>
+            </div>
+          </div>
 
-          {/* Main Content - Renders only when greeting is relative/done */}
-          {isGreetingComplete && (
-            <motion.div
-              className={styles.textContent}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-            >
-              <div className={styles.text}>
-                <p>
-                  I’m a frontend-focused full-stack developer who builds
-                  performant, real-time web applications with clean architecture
-                  and a strong eye for UI performance.
-                </p>
-                <p>
-                  I craft responsive React interfaces and extend into backend
-                  services when needed — developing real-time features and
-                  integrating AI-driven functionality to deliver
-                  production-ready solutions.
-                </p>
-              </div>
-
-              <div className={styles.actions}>
-                <Link
-                  to="/about"
-                  className={`${styles.btn} ${styles.btnPrimary}`}
-                >
-                  <span>Wanna know more</span>
-                  <BsArrowRight className={styles.icon} />
-                </Link>
-              </div>
-            </motion.div>
-          )}
+          <Link to="/about" className={styles.cta}>
+            <span>Read Full Story Arc</span>
+            <BsArrowRight />
+          </Link>
         </motion.div>
+
+        {/* 3-Panel Animated Comic Strip */}
+        <div className={styles.comicStrip}>
+          {storyActs.map((act, idx) => (
+            <MangaPanel
+              key={act.act}
+              wipeFrom={WIPE_DIRECTIONS[idx % WIPE_DIRECTIONS.length]}
+              sfx={PANEL_SFX[idx % PANEL_SFX.length]}
+              narration={act.act}
+              variant={idx === 1 ? "night" : "paper"}
+              delay={idx * 0.1}
+              parallax
+              className={styles.comicPanel}
+            >
+              <div className={styles.panelContent}>
+                <div className={styles.panelMeta}>
+                  <span className={styles.jpAct}>{act.jp}</span>
+                  <span className={styles.periodTag}>{act.period}</span>
+                </div>
+
+                <h3 className={styles.placeTitle}>{act.place}</h3>
+                <p className={styles.panelCaption}>{act.caption}</p>
+
+                <div className={styles.panelFooterLine}>
+                  <span>{`PANEL 0${idx + 1} / 03`}</span>
+                </div>
+              </div>
+            </MangaPanel>
+          ))}
+        </div>
       </div>
     </section>
   );

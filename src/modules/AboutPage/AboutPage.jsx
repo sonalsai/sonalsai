@@ -1,14 +1,27 @@
 import { useEffect } from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { BsArrowLeft } from "react-icons/bs";
 import Navbar from "../Navbar/Navbar";
+import Footer from "../../components/Footer/Footer";
+import MangaChapterSpine from "../../components/MangaChapterSpine/MangaChapterSpine";
+import MangaPanel from "../../components/MangaPanel/MangaPanel";
+import {
+  engineeringPillars,
+  careerTimeline,
+  profileSummary,
+} from "../../constants/data";
 import styles from "./AboutPage.module.scss";
 import { useDocumentMeta } from "../../hooks/useDocumentMeta";
+import { inkSpring, viewportOnce } from "../../utils/mangaMotion";
+
+const PILLAR_WIPES = ["left", "right", "left", "right"];
 
 const AboutPage = () => {
   useDocumentMeta({
-    title: "About Sonal Sai - Full Stack & Frontend Developer",
+    title: "Story Arc — Sonal Sai | Full Stack Software Engineer",
     description:
-      "Learn about Sonal Sai, a frontend-focused full stack developer in Thrissur, Kerala, his experience at AOT Technologies, and his computer engineering education.",
+      "Engineering story arc of Sonal Sai: full-stack skills across React 19, Python, TypeScript, real-time systems, DevSecOps, and Computer Engineering at MTI Thrissur.",
     path: "/about",
   });
 
@@ -18,90 +31,125 @@ const AboutPage = () => {
 
   return (
     <>
+      <MangaChapterSpine showSpine={false} />
       <Navbar />
       <main className={styles.page}>
-        <div className={styles.container}>
-          <motion.div
-            className={styles.header}
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            <h1 className={styles.title}>My Journey</h1>
-            <p className={styles.subtitle}>
-              From writing my first line of code to shipping production,
-              real-time web applications.
-            </p>
-          </motion.div>
+        {/* Night-Mode Story Header */}
+        <section className={styles.heroBanner}>
+          <div className={styles.halftoneOverlay} aria-hidden="true" />
+          <div className={styles.container}>
+            <Link to="/" className={styles.backLink}>
+              <BsArrowLeft />
+              <span>Back to Volume 01</span>
+            </Link>
 
-          {/* Bio Section */}
-          <motion.section
-            className={styles.section}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-          >
-            <h2 className={styles.sectionTitle}>Who I Am</h2>
-            <div className={styles.bio}>
-              <p>
-                I’m Sonal Sai, a full stack developer and frontend developer
-                based in Thrissur, Kerala, with production experience building
-                performant, real-time web applications. I specialize in crafting
-                responsive, accessible React interfaces with a strong eye for
-                component architecture, state management, and UI performance.
-              </p>
-              <p>
-                The frontend is where I’m most at home, but I’m equally
-                comfortable extending into backend services when a project
-                demands it. At AOT Technologies I shipped a production VoIP
-                transcription system integrating Twilio Media Streams and
-                Deepgram AI, and built event-driven workflows with Python and
-                NATS — turning ambiguous requirements into polished,
-                production-ready solutions.
+            <div className={styles.headerGrid}>
+              <motion.div
+                className={styles.headerContent}
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={inkSpring}
+              >
+                <span className={styles.kicker}>
+                  {"STORY ARC // 物語 — PERSONAL ENGINEERING JOURNEY"}
+                </span>
+                <h1 className={styles.title}>MY ENGINEERING ARC</h1>
+                <p className={styles.subtitle}>{profileSummary.bioShort}</p>
+              </motion.div>
+
+              <motion.figure
+                className={styles.portraitPanel}
+                initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
+                animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
+                transition={{ ...inkSpring, delay: 0.15 }}
+              >
+                <img
+                  src="/IMG_20260919_115039.jpeg"
+                  width="900"
+                  height="1600"
+                  decoding="async"
+                  alt="Sonal Sai looking up at the sky"
+                />
+                <div className={styles.portraitTone} aria-hidden="true" />
+                <figcaption className={styles.portraitSfx}>ゴゴゴ...</figcaption>
+              </motion.figure>
+            </div>
+          </div>
+        </section>
+
+        {/* Core Engineering Pillars (Skills & Craft Only) */}
+        <section className={styles.paperSection}>
+          <div className={styles.container}>
+            <div className={styles.sectionHeader}>
+              <span className={styles.sectionTag}>
+                {"POWER SYSTEM // CORE DISCIPLINES"}
+              </span>
+              <h2 className={styles.sectionTitle}>
+                HOW I ARCHITECT &amp; SHIP SOFTWARE
+              </h2>
+              <p className={styles.sectionLead}>
+                Four engineering pillars sharpened across full-stack web
+                applications, real-time pipelines, container security, and
+                personal indie builds.
               </p>
             </div>
-          </motion.section>
 
-          {/* Timeline Section */}
-          <motion.section
-            className={styles.section}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-          >
-            <h2 className={styles.sectionTitle}>Experience & Education</h2>
+            <div className={styles.arcGrid}>
+              {engineeringPillars.map((pillar, idx) => (
+                <MangaPanel
+                  key={pillar.code}
+                  wipeFrom={PILLAR_WIPES[idx % PILLAR_WIPES.length]}
+                  narration={pillar.code}
+                  variant="paper"
+                  delay={idx * 0.06}
+                  className={styles.arcCard}
+                >
+                  <div className={styles.arcInner}>
+                    <h3 className={styles.arcTitle}>{pillar.title}</h3>
+                    <p className={styles.arcStack}>{pillar.stack}</p>
+                    <ul className={styles.arcPoints}>
+                      {pillar.points.map((pt) => (
+                        <li key={pt}>{pt}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </MangaPanel>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Career & Education Timeline */}
+        <section className={styles.nightSection}>
+          <div className={styles.container}>
+            <div className={styles.sectionHeader}>
+              <span className={styles.sectionTagWhite}>{"CHRONOLOGY // 年表"}</span>
+              <h2 className={styles.sectionTitleLight}>
+                EXPERIENCE &amp; EDUCATION
+              </h2>
+            </div>
+
             <div className={styles.timeline}>
-              <div className={styles.item}>
-                <span className={styles.year}>June 2024 - Present</span>
-                <h3 className={styles.role}>Junior Software Engineer</h3>
-                <p className={styles.company}>AOT Technologies · Trivandrum</p>
-                <p className={styles.description}>
-                  Architected and shipped a production VoIP transcription system
-                  using Twilio Media Streams and Deepgram AI, built responsive
-                  React interfaces for real-time workflows with live WebSocket
-                  updates, and implemented event-driven services with Python and
-                  NATS for scalable, low-latency communication.
-                </p>
-              </div>
-
-              <div className={styles.item}>
-                <span className={styles.year}>2021 - 2024</span>
-                <h3 className={styles.role}>Diploma in Computer Engineering</h3>
-                <p className={styles.company}>
-                  Maharaja’s Technological Institute (MTI), Thrissur
-                </p>
-                <p className={styles.description}>
-                  Focused on Data Structures, Algorithms, Web Development, and
-                  Software Engineering principles. Graduated with a CGPA of
-                  7.8 / 10.
-                </p>
-              </div>
+              {careerTimeline.map((entry, idx) => (
+                <motion.div
+                  key={entry.period}
+                  className={styles.timelineCard}
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={viewportOnce}
+                  transition={{ ...inkSpring, delay: idx * 0.08 }}
+                >
+                  <span className={styles.yearBadge}>{entry.period}</span>
+                  <h3 className={styles.role}>{entry.role}</h3>
+                  <p className={styles.org}>{entry.org}</p>
+                  <p className={styles.desc}>{entry.description}</p>
+                </motion.div>
+              ))}
             </div>
-          </motion.section>
-        </div>
+          </div>
+        </section>
       </main>
+      <Footer />
     </>
   );
 };

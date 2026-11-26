@@ -2,187 +2,343 @@
 @use "../../styles/mixins" as *;
 
 .skills {
-  background: $main-bg;
-  padding: 40px 0;
   position: relative;
-  scroll-margin-top: 100px;
+  background: $night-bg;
+  color: $manga-paper;
+  padding: 88px 0 104px;
+  overflow: hidden;
+  border-bottom: 4px solid $ink-black;
+  scroll-margin-top: 84px;
+}
+
+.halftoneRight,
+.halftoneLeft {
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  pointer-events: none;
+  @include halftone-dots(rgba(229, 30, 42, 0.22), 2px, 10px);
+}
+
+.halftoneRight {
+  top: 0;
+  right: 0;
+  mask-image: radial-gradient(circle at top right, #000 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(
+    circle at top right,
+    #000 0%,
+    transparent 72%
+  );
+}
+
+.halftoneLeft {
+  bottom: 0;
+  left: 0;
+  mask-image: radial-gradient(circle at bottom left, #000 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(
+    circle at bottom left,
+    #000 0%,
+    transparent 72%
+  );
 }
 
 .container {
   @include container;
+  position: relative;
+  z-index: 1;
 }
 
 /* ========== HEADER ========== */
 .header {
-  text-align: center;
-  margin-bottom: 60px;
+  margin-bottom: 36px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 10px;
 }
 
 .title {
-  font-size: 3.5rem;
-  font-weight: 600;
-  background: linear-gradient(135deg, #fff, #9e9e9e);
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-family: $font-display;
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  color: $manga-paper;
+}
+
+.slash {
+  color: $accent-crimson;
+}
+
+.jpLabel {
+  font-family: $font-jp;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: $manga-paper;
 }
 
 .subtitle {
   color: $muted-text;
-  max-width: 600px;
-  margin: 0 auto;
+  max-width: 660px;
+  font-size: 1rem;
   line-height: 1.6;
 }
 
-/* ========== CATEGORY BUTTONS ========== */
+/* ========== SKEWED RPG TABS ========== */
 .categories {
   display: flex;
-  justify-content: center;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: 14px;
+  margin-bottom: 36px;
 }
 
 .categoryBtn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  position: relative;
   padding: 12px 24px;
-  border-radius: 100px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.95rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
-
-  span {
-    font-size: 1.2rem;
-    display: flex;
-    align-items: center;
-  }
+  border: 2.5px solid rgba(243, 235, 221, 0.35);
+  background: $night-surface;
+  color: #c8c8d6;
+  font-family: $font-mono;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transform: skewX(-12deg);
+  transition: border-color 0.2s ease, color 0.2s ease;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.2);
+    border-color: $manga-paper;
+    color: $manga-paper;
   }
 
   &.active {
-    border-color: rgba(255, 255, 255, 0.25);
-    color: #fff;
-    background: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 0 14px rgba(255, 255, 255, 0.1);
+    border-color: $manga-paper;
+    color: $manga-paper;
+    box-shadow: 4px 4px 0 $manga-paper;
   }
 }
 
-/* ========== CATEGORY DESCRIPTION ========== */
-.categoryDescription {
-  text-align: center;
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 0.95rem;
-  max-width: 600px;
-  margin: 0 auto 40px;
-  line-height: 1.6;
+.activeTabBg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, $accent-crimson 0%, #9b1b26 100%);
+  z-index: 0;
 }
 
-/* ========== SKILLS GRID ========== */
-.skillsGrid {
+.tabInner {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  transform: skewX(12deg);
+}
+
+.tabIcon {
+  display: inline-flex;
+  font-size: 1.1rem;
+}
+
+/* ========== ASYMMETRIC BENTO PANEL GRID ========== */
+.bentoGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 30px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
 }
 
-/* ========== SKILL CARD ========== */
 .skillCard {
   position: relative;
-  padding: 24px;
-  border-radius: 14px;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.06),
-    rgba(255, 255, 255, 0.02)
-  );
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(14px);
-  transition: all 0.3s ease;
-  cursor: default;
-  transform-style: preserve-3d;
-  perspective: 1000px;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(
-      circle at 80% 20%,
-      rgba(255, 255, 255, 0.05),
-      transparent 60%
-    );
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    border-radius: 14px;
-    pointer-events: none;
-  }
+  background: $manga-paper;
+  color: $ink-black;
+  border: 3px solid $ink-black;
+  box-shadow: 6px 6px 0 $manga-paper;
+  padding: 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 
   &:hover {
-    transform: translateY(-6px) rotateX(2deg) rotateY(-2deg);
-    border-color: rgba(255, 255, 255, 0.2);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-
-    &::before {
-      opacity: 1;
-    }
+    transform: translate(-3px, -3px);
+    box-shadow: 9px 9px 0 $accent-crimson;
   }
 }
 
-.iconWrapper {
-  font-size: 32px;
-  color: #bcbcbc;
-  margin-bottom: 16px;
+.featuredCard {
+  grid-row: span 2;
+  background: $night-surface;
+  color: $manga-paper;
+  border: 3.5px solid $manga-paper;
+  box-shadow: 8px 8px 0 $accent-crimson;
+  padding: 28px;
+  min-height: 290px;
+
+  @media (max-width: 1024px) {
+    grid-column: span 2;
+    grid-row: span 1;
+    min-height: 220px;
+  }
+
+  @media (max-width: 640px) {
+    grid-column: span 1;
+  }
+
+  .cardTop {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .iconBox {
+    width: 58px;
+    height: 58px;
+    font-size: 2rem;
+    background: $ink-black;
+    color: $manga-paper;
+    border: 2.5px solid $manga-paper;
+    box-shadow: 4px 4px 0 $accent-crimson;
+  }
+
+  .skillName {
+    background: $manga-paper;
+    color: $ink-black;
+    padding: 8px 14px;
+    border: 2.5px solid $ink-black;
+    box-shadow: 4px 4px 0 $ink-black;
+    font-size: 1.45rem;
+  }
+
+  .skillContext {
+    color: #e4e4ee;
+    font-size: 0.96rem;
+  }
+
+  .tag {
+    background: $ink-black;
+    color: $manga-paper;
+    border-color: $manga-paper;
+  }
+}
+
+.burstLines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 42%,
+    rgba(229, 30, 42, 0.16) 0deg 2deg,
+    transparent 2deg 8deg,
+    rgba(229, 30, 42, 0.14) 8deg 10deg,
+    transparent 10deg 17deg
+  );
+  mask-image: radial-gradient(circle at 50% 42%, #000 18%, transparent 78%);
+  -webkit-mask-image: radial-gradient(
+    circle at 50% 42%,
+    #000 18%,
+    transparent 78%
+  );
+}
+
+.rankStamp {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: $accent-crimson;
+  color: $manga-paper;
+  border: 2.5px solid $ink-black;
+  box-shadow: 3px 3px 0 $manga-paper;
+  padding: 5px 10px;
+  transform: rotate(-5deg);
+  font-family: $font-mono;
+
+  span {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+  }
+
+  small {
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    color: $accent-crimson;
+  }
+}
+
+.cardBody {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+.cardTop {
   display: flex;
   align-items: center;
+  gap: 12px;
+}
 
-  svg {
-    width: 32px;
-    height: 32px;
-  }
+.iconBox {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $ink-black;
+  color: $manga-paper;
+  font-size: 1.45rem;
+  border: 2px solid $ink-black;
 }
 
 .skillName {
-  color: #fff;
-  font-size: 1.15rem;
-  font-weight: 600;
-  margin-bottom: 8px;
+  font-family: $font-display;
+  font-size: 1.25rem;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
 }
 
 .skillContext {
-  color: $muted-text;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   line-height: 1.5;
-  margin-bottom: 12px;
+  color: $ink-charcoal;
+  flex: 1;
 }
 
-/* ========== SKILL TAGS ========== */
 .skillTags {
   display: flex;
-  gap: 8px;
   flex-wrap: wrap;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  gap: 7px;
+  margin-top: 4px;
 }
 
 .tag {
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.5);
-  padding: 4px 10px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: all 0.2s ease;
-
-  &:hover {
-    color: rgba(255, 255, 255, 0.7);
-    background: rgba(255, 255, 255, 0.06);
-  }
+  font-family: $font-mono;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  background: $ink-black;
+  color: $manga-paper;
+  border: 1.5px solid $ink-black;
+  transform: skewX(-8deg);
 }

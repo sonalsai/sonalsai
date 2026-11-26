@@ -1,21 +1,4 @@
-@use 'variables' as *;
-
-@mixin glass-panel {
-  background: $glass-bg;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid $glass-border;
-}
-
-@mixin neon-text {
-  color: $primary-neon;
-  text-shadow: 0 0 10px rgba($primary-neon, 0.5);
-}
-
-@mixin neon-border {
-  border: 1px solid $primary-neon;
-  box-shadow: 0 0 10px rgba($primary-neon, 0.2);
-}
+@use "variables" as *;
 
 @mixin flex-center {
   display: flex;
@@ -24,7 +7,53 @@
 }
 
 @mixin container {
-  max-width: 1200px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 24px;
+
+  @media (max-width: 768px) {
+    padding: 0 16px;
+  }
+}
+
+@mixin manga-panel($bg: $manga-paper, $border: $ink-black, $shadow-color: $ink-black, $offset: 6px) {
+  background: $bg;
+  border: 3px solid $border;
+  box-shadow: $offset $offset 0 $shadow-color;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease;
+}
+
+@mixin keycap-interactive($hover-shadow: $accent-crimson) {
+  &:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 9px 9px 0 $hover-shadow;
+  }
+
+  &:active {
+    transform: translate(3px, 3px);
+    box-shadow: 2px 2px 0 $hover-shadow;
+  }
+}
+
+@mixin halftone-dots($color: rgba(16, 16, 16, 0.14), $size: 1.35px, $step: 8px) {
+  background-image: radial-gradient($color $size, transparent $size);
+  background-size: $step $step;
+}
+
+@mixin speed-lines($color: rgba(16, 16, 16, 0.055)) {
+  background-image: repeating-conic-gradient(
+    from 0deg at 75% 50%,
+    $color 0deg 1.2deg,
+    transparent 1.2deg 6.5deg
+  );
+}
+
+@mixin skewed-pill($skew: -12deg) {
+  transform: skewX($skew);
+
+  > * {
+    transform: skewX(-$skew);
+  }
 }

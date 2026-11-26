@@ -1,20 +1,39 @@
-// Colors - Black & White Theme
-$main-bg: #000000;
-$section-bg: #050505;
-$glass-bg: rgba(255, 255, 255, 0.03);
-$glass-border: rgba(255, 255, 255, 0.08);
+// Manga & Anime Theme Palette
+$manga-paper: #F3EBDD;
+$manga-paper-alt: #e9dfcd;
+$ink-black: #101010;
+$ink-charcoal: #1f1f1f;
+$ink-muted: #777777;
 
-$primary-neon: #ffffff; // Changed to White
-$bright-hover: #e0e0e0;
-$secondary: #888888;
+// Neo-Tokyo Night Mode Palette
+$night-bg: #101010;
+$night-surface: #181818;
+$night-elevated: #222222;
+$night-border: rgba(243, 235, 221, 0.22);
 
-$main-text: #ffffff;
-$muted-text: #888888;
-$faded: #444444;
+// Shonen Accents (white / black / red only)
+$accent-crimson: #E51E2A;
+$accent-crimson-dark: #b8141e;
 
-$success: #ffffff;
-$error: #ff3b3b;
-$warning: #ffd166;
+// Legacy variable aliases for compatibility
+$main-bg: $night-bg;
+$section-bg: $night-surface;
+$glass-bg: rgba(22, 22, 31, 0.72);
+$glass-border: rgba(243, 235, 221, 0.16);
 
-// Fonts
-$font-primary: "Poppins", sans-serif;
+$primary-neon: $manga-paper;
+$bright-hover: #F3EBDD;
+$secondary: #9898a8;
+
+$main-text: #F3EBDD;
+$muted-text: #9c9cae;
+$faded: #525260;
+
+$error: #E51E2A;
+$warning: $accent-crimson;
+
+// Typography
+$font-display: "Anton", "Impact", sans-serif;
+$font-primary: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+$font-mono: "JetBrains Mono", monospace;
+$font-jp: "Noto Sans JP", sans-serif;

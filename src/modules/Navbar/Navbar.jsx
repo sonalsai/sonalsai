@@ -1,37 +1,31 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import styles from "./Navbar.module.scss";
 import profileImg from "../../assets/sonalsai.jpeg";
 import { HiMenuAlt3, HiX } from "react-icons/hi";
+import { BsArrowUpRight } from "react-icons/bs";
 import { scrollToSection as scrollToSectionUtil } from "../../utils/scrollToSection";
+import { AUTHOR_EMAIL } from "../../constants/data";
 
-// Single source of truth for the in-page navigation links
 const navLinks = [
   { id: "about", label: "About" },
   { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
 ];
 
-const CONTACT_EMAIL = "sonalsai777@gmail.com";
-
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("hero");
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [activeSection, setActiveSection] = useState("hero");
-
   useEffect(() => {
     const handleScroll = () => {
-      const heroHeight = window.innerHeight;
-      const threshold = heroHeight * 0.18;
-      const isScrolled = window.scrollY > threshold;
-      setScrolled(isScrolled);
+      const threshold = window.innerHeight * 0.16;
+      setScrolled(window.scrollY > threshold);
 
-      // Active section detection
       const sections = ["hero", "about", "skills", "projects"];
-      // Use a consistent offset (e.g. 1/3 viewport) to trigger change before top hits
       const scrollPosition = window.scrollY + window.innerHeight / 3;
 
       for (const section of sections) {
@@ -49,7 +43,8 @@ const Navbar = () => {
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -64,32 +59,47 @@ const Navbar = () => {
 
   const handleContact = () => {
     setSidebarOpen(false);
-    window.location.href = `mailto:${CONTACT_EMAIL}`;
+    window.location.href = `mailto:${AUTHOR_EMAIL}`;
   };
 
-  // Links + CTA + hamburger are identical for both navbar variants
   const renderControls = () => (
     <>
       <div className={styles.links}>
         {navLinks.map((item) => (
           <button
             key={item.id}
+            type="button"
             onClick={() => scrollToSection(item.id)}
             className={`${styles.link} ${
-              activeSection === item.id ? styles.active : ""
+              location.pathname === "/" && activeSection === item.id
+                ? styles.active
+                : ""
             }`}
           >
             {item.label}
           </button>
         ))}
+        <Link
+          to="/about"
+          className={`${styles.link} ${
+            location.pathname === "/about" ? styles.active : ""
+          }`}
+        >
+          Story Arc
+        </Link>
       </div>
 
-      <button className={styles.cta} onClick={handleContact}>
-        Contact Me
+      <button type="button" className={styles.cta} onClick={handleContact}>
+        <span>Let&apos;s Talk</span>
+        <BsArrowUpRight />
       </button>
 
-      {/* Mobile hamburger */}
-      <button className={styles.hamburger} onClick={() => setSidebarOpen(true)}>
+      <button
+        type="button"
+        className={styles.hamburger}
+        onClick={() => setSidebarOpen(true)}
+        aria-label="Open menu"
+      >
         <HiMenuAlt3 />
       </button>
     </>
@@ -97,43 +107,51 @@ const Navbar = () => {
 
   return (
     <>
-      {/* Initial full-width navbar - fades out when scrolling */}
+      {/* Initial Full-Width Manga Top Bar */}
       <nav
         className={`${styles.navbar} ${styles.initial} ${
           scrolled ? styles.hidden : ""
-        }`}
+        } ${location.pathname === "/about" ? styles.nightBar : ""}`}
       >
         <div className={styles.container}>
-          <div
+          <button
+            type="button"
             className={styles.logoWrapper}
             onClick={() => scrollToSection("hero")}
           >
-            <span className={styles.logoText}>Sonal Sai</span>
-          </div>
+            <span className={styles.logoText}>SONAL SAI</span>
+          </button>
 
           {renderControls()}
         </div>
       </nav>
 
-      {/* Scrolled pill navbar - drops down from top */}
+      {/* Scrolled Floating Manga Pill with subtle SVG Liquid-Glass aura */}
       <nav
         className={`${styles.navbar} ${styles.pill} ${
           scrolled ? styles.visible : ""
         }`}
       >
+        <div className={styles.liquidAura} aria-hidden="true" />
         <div className={styles.container}>
-          <div
+          <button
+            type="button"
             className={styles.logoWrapper}
             onClick={() => scrollToSection("hero")}
+            aria-label="Back to top"
           >
-            <img src={profileImg} alt="Sonal Sai" className={styles.navProfile} />
-          </div>
+            <img
+              src={profileImg}
+              alt="Sonal Sai"
+              className={styles.navProfile}
+            />
+          </button>
 
           {renderControls()}
         </div>
       </nav>
 
-      {/* Mobile Sidebar */}
+      {/* Mobile Manga Drawer */}
       <div className={`${styles.sidebar} ${sidebarOpen ? styles.open : ""}`}>
         <div className={styles.sidebarHeader}>
           <div className={styles.profileWrapper}>
@@ -143,13 +161,17 @@ const Navbar = () => {
               className={styles.sidebarProfile}
             />
             <div className={styles.profileInfo}>
-              <span className={styles.sidebarName}>Sonal Sai</span>
-              <span className={styles.sidebarTitle}>Full Stack Developer</span>
+              <span className={styles.sidebarName}>SONAL SAI</span>
+              <span className={styles.sidebarTitle}>
+                Software Engineer • Full Stack
+              </span>
             </div>
           </div>
           <button
+            type="button"
             className={styles.closeBtn}
             onClick={() => setSidebarOpen(false)}
+            aria-label="Close menu"
           >
             <HiX />
           </button>
@@ -157,29 +179,44 @@ const Navbar = () => {
 
         <div className={styles.sidebarContent}>
           <button
+            type="button"
             onClick={() => scrollToSection("hero")}
             className={styles.sidebarLink}
           >
-            Home
+            {"01 // Home"}
           </button>
-          {navLinks.map((item) => (
+          {navLinks.map((item, idx) => (
             <button
               key={item.id}
+              type="button"
               onClick={() => scrollToSection(item.id)}
               className={styles.sidebarLink}
             >
-              {item.label}
+              {`0${idx + 2} // ${item.label}`}
             </button>
           ))}
-          <button className={styles.sidebarCta} onClick={handleContact}>
-            Contact Me
+          <Link
+            to="/about"
+            onClick={() => setSidebarOpen(false)}
+            className={styles.sidebarLink}
+          >
+            {"05 // Story Arc"}
+          </Link>
+          <button
+            type="button"
+            className={styles.sidebarCta}
+            onClick={handleContact}
+          >
+            Let&apos;s Talk
           </button>
         </div>
       </div>
 
-      {/* Overlay */}
       {sidebarOpen && (
-        <div className={styles.overlay} onClick={() => setSidebarOpen(false)} />
+        <div
+          className={styles.overlay}
+          onClick={() => setSidebarOpen(false)}
+        />
       )}
     </>
   );

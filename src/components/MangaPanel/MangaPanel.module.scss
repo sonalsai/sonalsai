@@ -1,0 +1,68 @@
+@use "../../styles/variables" as *;
+
+.panel {
+  position: relative;
+  border: 3.5px solid $ink-black;
+  overflow: visible;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &.paper {
+    background: #ffffff;
+    color: $ink-black;
+    box-shadow: 8px 8px 0 $ink-black;
+  }
+
+  &.night {
+    background: $night-surface;
+    color: $manga-paper;
+    border-color: $manga-paper;
+    box-shadow: 8px 8px 0 $accent-crimson;
+  }
+
+  &.crimson {
+    background: $accent-crimson;
+    color: $manga-paper;
+    box-shadow: 8px 8px 0 $ink-black;
+  }
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+}
+
+.narrationBox {
+  position: absolute;
+  top: -15px;
+  left: 16px;
+  z-index: 3;
+  background: $accent-crimson;
+  color: $ink-black;
+  border: 2.5px solid $ink-black;
+  box-shadow: 3px 3px 0 $ink-black;
+  padding: 4px 12px;
+  font-family: $font-mono;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sfxBadge {
+  position: absolute;
+  top: -14px;
+  right: 14px;
+  z-index: 3;
+  font-family: $font-jp;
+  font-size: 0.92rem;
+  font-weight: 900;
+  padding: 4px 10px;
+  background: $ink-black;
+  color: $manga-paper;
+  border: 2px solid $manga-paper;
+  box-shadow: 3px 3px 0 $accent-crimson;
+  pointer-events: none;
+  user-select: none;
+}

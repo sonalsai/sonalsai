@@ -1,130 +1,349 @@
-@use "../../styles/_mq" as *;
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
 
 .page {
-  padding-top: 100px; // Account for fixed navbar
   min-height: 100vh;
+}
+
+.container {
+  @include container;
   position: relative;
-  background: var(--bg-primary);
+  z-index: 1;
+}
 
-  .container {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 0 24px 100px;
+/* ========== NIGHT HERO BANNER ========== */
+.heroBanner {
+  position: relative;
+  background: $night-bg;
+  color: $manga-paper;
+  padding: 132px 0 72px;
+  border-bottom: 4px solid $ink-black;
+  overflow: hidden;
+}
+
+.halftoneOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  @include halftone-dots(rgba(229, 30, 42, 0.16), 1.8px, 10px);
+  mask-image: radial-gradient(circle at 85% 25%, #000 0%, transparent 65%);
+  -webkit-mask-image: radial-gradient(
+    circle at 85% 25%,
+    #000 0%,
+    transparent 65%
+  );
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: $night-surface;
+  border: 2px solid $manga-paper;
+  box-shadow: 4px 4px 0 $accent-crimson;
+  font-family: $font-mono;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: $manga-paper;
+  margin-bottom: 28px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 $manga-paper;
+  }
+}
+
+.headerGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 48px;
+  align-items: center;
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.headerContent {
+  max-width: 780px;
+}
+
+.portraitPanel {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 3 / 4;
+  border: 3.5px solid $manga-paper;
+  box-shadow: 8px 8px 0 $accent-crimson;
+  overflow: hidden;
+  transform: rotate(2deg);
+  background: $manga-paper;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 35%;
+    filter: url(#manga-ink);
   }
 
-  .header {
-    text-align: center;
-    margin-bottom: 80px;
+  @media (max-width: 860px) {
+    max-width: 260px;
+  }
+}
 
-    .title {
-      font-size: 3.5rem;
-      font-weight: 700;
-      margin-bottom: 24px;
-      background: linear-gradient(to right, #fff, #a5a5a5);
-      background-clip: text;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+.portraitTone {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  @include halftone-dots(rgba(16, 16, 16, 0.24), 1px, 6px);
+}
 
-      @include mobile {
-        font-size: 2.5rem;
-      }
-    }
+.portraitSfx {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 9px;
+  background: $ink-black;
+  color: $accent-crimson;
+  border: 2px solid $manga-paper;
+  font-family: $font-jp;
+  font-weight: 900;
+  transform: rotate(-6deg);
+}
 
-    .subtitle {
-      font-size: 1.25rem;
-      color: var(--text-secondary);
-      max-width: 600px;
-      margin: 0 auto;
-      line-height: 1.6;
+.kicker {
+  display: inline-block;
+  font-family: $font-mono;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: $manga-paper;
+  margin-bottom: 10px;
+}
+
+.title {
+  font-family: $font-display;
+  font-size: clamp(3rem, 6.5vw, 4.8rem);
+  line-height: 0.96;
+  letter-spacing: 0.02em;
+  color: $manga-paper;
+  text-shadow: 5px 5px 0 $accent-crimson;
+  margin-bottom: 18px;
+}
+
+.subtitle {
+  font-size: 1.08rem;
+  line-height: 1.65;
+  color: #d2d2e0;
+}
+
+/* ========== MANGA PAPER ARC SECTION ========== */
+.paperSection {
+  background: $manga-paper;
+  color: $ink-black;
+  padding: 84px 0;
+  border-bottom: 4px solid $ink-black;
+}
+
+.sectionHeader {
+  margin-bottom: 36px;
+}
+
+.sectionTag {
+  display: inline-block;
+  padding: 4px 12px;
+  background: $accent-crimson;
+  color: $manga-paper;
+  border: 2px solid $ink-black;
+  font-family: $font-mono;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+
+.sectionTagWhite {
+  display: inline-block;
+  padding: 4px 12px;
+  background: $manga-paper;
+  color: $ink-black;
+  border: 2px solid $ink-black;
+  font-family: $font-mono;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+
+.sectionTitle {
+  font-family: $font-display;
+  font-size: clamp(2.1rem, 4.2vw, 3rem);
+  line-height: 1.04;
+  color: $ink-black;
+  margin-bottom: 10px;
+}
+
+.sectionTitleLight {
+  font-family: $font-display;
+  font-size: clamp(2.1rem, 4.2vw, 3rem);
+  line-height: 1.04;
+  color: $manga-paper;
+}
+
+.sectionLead {
+  color: $ink-charcoal;
+  max-width: 720px;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.arcGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 32px 24px;
+  padding-top: 12px;
+
+  @media (max-width: 860px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.arcCard {
+  height: 100%;
+}
+
+.arcInner {
+  padding: 28px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+.arcTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.arcCode {
+  font-family: $font-mono;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  background: $ink-black;
+  color: $manga-paper;
+}
+
+.arcPeriod {
+  font-family: $font-mono;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: $ink-muted;
+}
+
+.arcTitle {
+  font-family: $font-display;
+  font-size: 1.5rem;
+  line-height: 1.08;
+  color: $ink-black;
+}
+
+.arcStack {
+  font-family: $font-mono;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: $accent-crimson;
+}
+
+.arcPoints {
+  list-style: square;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: $ink-charcoal;
+}
+
+/* ========== TIMELINE SECTION ========== */
+.nightSection {
+  background: $night-bg;
+  color: $manga-paper;
+  padding: 84px 0 96px;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  border-left: 4px solid $accent-crimson;
+  padding-left: 28px;
+
+  @media (max-width: 600px) {
+    padding-left: 18px;
+  }
+}
+
+.timelineCard {
+  position: relative;
+  background: $night-surface;
+  border: 2.5px solid $manga-paper;
+  box-shadow: 6px 6px 0 $manga-paper;
+  padding: 24px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: -38px;
+    top: 26px;
+    width: 14px;
+    height: 14px;
+    background: $accent-crimson;
+    border: 3px solid $ink-black;
+    transform: rotate(45deg);
+
+    @media (max-width: 600px) {
+      left: -28px;
     }
   }
+}
 
-  .section {
-    margin-bottom: 80px;
+.yearBadge {
+  display: inline-block;
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: $ink-black;
+  background: $accent-crimson;
+  padding: 3px 10px;
+  border: 2px solid $ink-black;
+  margin-bottom: 10px;
+}
 
-    &:last-child {
-      margin-bottom: 0;
-    }
+.role {
+  font-family: $font-display;
+  font-size: 1.55rem;
+  line-height: 1.1;
+  color: $manga-paper;
+  margin-bottom: 4px;
+}
 
-    .sectionTitle {
-      font-size: 2rem;
-      font-weight: 600;
-      margin-bottom: 32px;
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 16px;
+.org {
+  font-family: $font-mono;
+  font-size: 0.84rem;
+  color: $manga-paper;
+  margin-bottom: 10px;
+}
 
-      &::after {
-        content: "";
-        height: 1px;
-        flex: 1;
-        background: rgba(255, 255, 255, 0.1);
-      }
-    }
-  }
-
-  .timeline {
-    position: relative;
-    padding-left: 24px;
-    border-left: 1px solid rgba(255, 255, 255, 0.1);
-
-    .item {
-      position: relative;
-      margin-bottom: 48px;
-      padding-left: 24px;
-
-      &::before {
-        content: "";
-        position: absolute;
-        left: -29px;
-        top: 6px;
-        width: 9px;
-        height: 9px;
-        background: var(--accent);
-        border-radius: 50%;
-        box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.1);
-      }
-
-      &:last-child {
-        margin-bottom: 0;
-      }
-
-      .year {
-        font-size: 0.875rem;
-        color: var(--accent);
-        font-weight: 500;
-        margin-bottom: 8px;
-        display: block;
-      }
-
-      .role {
-        font-size: 1.25rem;
-        font-weight: 600;
-        color: var(--text-primary);
-        margin-bottom: 4px;
-      }
-
-      .company {
-        font-size: 1rem;
-        color: var(--text-secondary);
-        margin-bottom: 16px;
-      }
-
-      .description {
-        color: var(--text-secondary);
-        line-height: 1.7;
-      }
-    }
-  }
-
-  .bio {
-    font-size: 1.125rem;
-    line-height: 1.8;
-    color: var(--text-secondary);
-
-    p {
-      margin-bottom: 24px;
-    }
-  }
+.desc {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #d2d2e0;
 }
