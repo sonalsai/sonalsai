@@ -1,14 +1,25 @@
-* {
+@use "variables" as *;
+
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  font-family: 'Inter', sans-serif;
-  background-color: #070B0A; // Hardcoded fallback
-  color: #E8FFF5; // Hardcoded fallback
+  font-family: $font-primary;
+  background-color: $manga-paper;
+  color: $ink-black;
   line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 a {
@@ -21,4 +32,15 @@ button {
   border: none;
   background: none;
   font-family: inherit;
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+::selection {
+  background: $accent-crimson;
+  color: $manga-paper;
 }

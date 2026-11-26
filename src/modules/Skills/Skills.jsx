@@ -2,82 +2,123 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { skillCategories, skills } from "../../constants/data";
 import styles from "./Skills.module.scss";
+import { inkSpring, viewportOnce } from "../../utils/mangaMotion";
 
 const Skills = () => {
   const [activeCategory, setActiveCategory] = useState("frontend");
+  const activeList = skills[activeCategory] || [];
 
   return (
     <section className={styles.skills} id="skills">
+      <div className={styles.halftoneRight} aria-hidden="true" />
+      <div className={styles.halftoneLeft} aria-hidden="true" />
+
       <div className={styles.container}>
         {/* Section Header */}
         <motion.div
           className={styles.header}
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          viewport={viewportOnce}
+          transition={inkSpring}
         >
-          <h2 className={styles.title}>Skills and Technologies</h2>
+          <div className={styles.titleRow}>
+            <h2 className={styles.title}>
+              SKILLS &amp; ARSENAL <span className={styles.slash}>/</span>
+            </h2>
+            <span className={styles.jpLabel}>
+              {"CHAPTER 03 // スキル一覧"}
+            </span>
+          </div>
           <p className={styles.subtitle}>
-            Skills that I have acquired through hands-on experience and
-            self-directed learning
+            Full-stack engineering skills across React 19, TypeScript, Python,
+            real-time streaming, multi-tenant security, and DevSecOps.
           </p>
         </motion.div>
 
-        {/* Category Selector */}
-        <div className={styles.categories}>
-          {skillCategories.map((cat, index) => (
-            <motion.button
-              key={cat.id}
-              className={`${styles.categoryBtn} ${
-                activeCategory === cat.id ? styles.active : ""
-              }`}
-              onClick={() => setActiveCategory(cat.id)}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05 }}
-            >
-              <span>{cat.icon}</span>
-              {cat.label}
-            </motion.button>
-          ))}
+        {/* Skewed RPG Category Selector */}
+        <div className={styles.categories} role="tablist" aria-label="Skill categories">
+          {skillCategories.map((cat) => {
+            const isActive = activeCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={`${styles.categoryBtn} ${
+                  isActive ? styles.active : ""
+                }`}
+                onClick={() => setActiveCategory(cat.id)}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="activeSkillTab"
+                    className={styles.activeTabBg}
+                    transition={inkSpring}
+                  />
+                )}
+                <span className={styles.tabInner}>
+                  <span className={styles.tabIcon}>{cat.icon}</span>
+                  <span>{cat.label}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Skills Grid */}
-        <motion.div className={styles.skillsGrid} layout>
-          <AnimatePresence>
-            {skills[activeCategory].map((skill, idx) => (
-              <motion.div
+        {/* Asymmetric Bento Manga-Panel Grid */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeCategory}
+            className={styles.bentoGrid}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={inkSpring}
+          >
+            {activeList.map((skill, idx) => (
+              <motion.article
                 key={skill.name}
-                className={styles.skillCard}
-                initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -20, scale: 0.9 }}
-                transition={{
-                  duration: 0.3,
-                  delay: idx * 0.03,
-                  ease: "easeOut",
-                }}
-                viewport={{ once: false, amount: 0.1 }}
+                className={`${styles.skillCard} ${
+                  skill.featured ? styles.featuredCard : ""
+                }`}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ ...inkSpring, delay: idx * 0.045 }}
               >
-                <div className={styles.iconWrapper}>{skill.icon}</div>
-                <h3 className={styles.skillName}>{skill.name}</h3>
-                <p className={styles.skillContext}>{skill.context}</p>
-                {skill.tags && (
-                  <div className={styles.skillTags}>
-                    {skill.tags.map((tag, i) => (
-                      <span key={i} className={styles.tag}>
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
+                {skill.featured && (
+                  <>
+                    <div className={styles.burstLines} aria-hidden="true" />
+                    <div className={styles.rankStamp}>
+                      <span>{skill.rank || "S-RANK"}</span>
+                      <small>MAIN</small>
+                    </div>
+                  </>
                 )}
-              </motion.div>
+
+                <div className={styles.cardBody}>
+                  <div className={styles.cardTop}>
+                    <div className={styles.iconBox}>{skill.icon}</div>
+                    <h3 className={styles.skillName}>{skill.name}</h3>
+                  </div>
+
+                  <p className={styles.skillContext}>{skill.context}</p>
+
+                  {skill.tags && (
+                    <div className={styles.skillTags}>
+                      {skill.tags.map((tag) => (
+                        <span key={tag} className={styles.tag}>
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </motion.article>
             ))}
-          </AnimatePresence>
-        </motion.div>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   );
