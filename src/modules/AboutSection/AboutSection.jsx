@@ -13,21 +13,21 @@ import MangaPanel from "../../components/MangaPanel/MangaPanel";
 import {
   AUTHOR_EMAIL,
   profileSummary,
-  dossierStats,
   dossierEntries,
   storyActs,
   engineeringPillars,
 } from "../../constants/data";
 import { scrollToSection } from "../../utils/scrollToSection";
 import LivingBlade from "./LivingBlade";
+import GitHubContributions from "./GitHubContributions";
 import {
   viewportOnce,
+  inkSpring,
   halftoneRevealVariants,
   staggerContainerVariants,
   staggerLineVariants,
   panelSlamVariants,
   prefersReducedMotion,
-  useCountUpOnView,
 } from "../../utils/mangaMotion";
 import styles from "./AboutSection.module.scss";
 
@@ -42,11 +42,12 @@ const ATMOSPHERE_PARTICLES = [
 ];
 
 const NARRATIVE_HIGHLIGHTS = [
-  { term: "multi-tenant workflows", tone: "ivory" },
-  { term: "React 19 & TypeScript", tone: "ivory" },
-  { term: "Python backend APIs", tone: "crimson" },
-  { term: "security architecture", tone: "crimson" },
-  { term: "15+ independent", tone: "ivory" },
+  { term: "full-stack engineer", tone: "ivory" },
+  { term: "scalable applications", tone: "crimson" },
+  { term: "multi-tenant platforms", tone: "crimson" },
+  { term: "real-time applications", tone: "ivory" },
+  { term: "web and Android ecosystems", tone: "crimson" },
+  { term: "system architecture", tone: "ivory" },
 ];
 
 const HIGHLIGHT_REGEX = new RegExp(
@@ -92,36 +93,6 @@ const headingSettleVariants = {
       delay,
     },
   }),
-};
-
-const DossierCounter = ({ stat }) => {
-  const numRef = useRef(null);
-  useCountUpOnView(numRef, stat.value, {
-    decimals: stat.decimals,
-    suffix: stat.suffix,
-    duration: 1050,
-  });
-
-  return (
-    <div className={styles.statCard}>
-      <span className={styles.statJp}>{stat.jp}</span>
-      <span ref={numRef} className={styles.statValue}>
-        {`${stat.decimals > 0 ? stat.value.toFixed(stat.decimals) : stat.value}${stat.suffix}`}
-      </span>
-      <span className={styles.statLabel}>{stat.label}</span>
-    </div>
-  );
-};
-
-DossierCounter.propTypes = {
-  stat: PropTypes.shape({
-    id: PropTypes.string.isRequired,
-    value: PropTypes.number.isRequired,
-    decimals: PropTypes.number.isRequired,
-    suffix: PropTypes.string.isRequired,
-    label: PropTypes.string.isRequired,
-    jp: PropTypes.string.isRequired,
-  }).isRequired,
 };
 
 const ActIllustration = ({ num }) => {
@@ -211,6 +182,7 @@ AbilityDiagram.propTypes = {
 const AboutSection = () => {
   const sectionRef = useRef(null);
   const introRef = useRef(null);
+  const timelineRef = useRef(null);
   const reduceMotion = prefersReducedMotion();
   // Observe the unclipped intro grid so angled portrait reveals never stall at opacity 0
   const introInView = useInView(introRef, { once: true, amount: 0.08 });
@@ -252,6 +224,24 @@ const AboutSection = () => {
   const bgParallaxY = useTransform(scrollYProgress, [0, 1], [-18, 18]);
   const portraitBgParallaxY = useTransform(scrollYProgress, [0, 1], [10, -10]);
   const halftoneParallaxY = useTransform(scrollYProgress, [0, 1], [-8, 8]);
+
+  // Scroll-linked vertical progress indicator for Three Acts timeline
+  const { scrollYProgress: timelineRawProgress } = useScroll({
+    target: timelineRef,
+    offset: ["start 75%", "end 68%"],
+  });
+  const timelineProgress = useSpring(timelineRawProgress, {
+    stiffness: 190,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  const handleProjectSelect = (projectId) => {
+    const targetId = document.getElementById(`project-${projectId}`)
+      ? `project-${projectId}`
+      : "projects";
+    scrollToSection(targetId);
+  };
 
   const handlePointerMove = (e) => {
     if (!canHoverMouse) return;
@@ -428,7 +418,7 @@ const AboutSection = () => {
                 >
                   <span className={styles.identityStamp}>CHAPTER 02</span>
                   <span className={styles.identitySub}>
-                    FULL STACK SOFTWARE ENGINEER
+                    FULL STACK ENGINEER
                   </span>
                 </motion.div>
 
@@ -481,8 +471,8 @@ const AboutSection = () => {
                   hidden: {},
                   visible: {
                     transition: {
-                      staggerChildren: 0.11,
-                      delayChildren: 0.36,
+                      staggerChildren: 0.08,
+                      delayChildren: 0.34,
                     },
                   },
                 }}
@@ -491,13 +481,19 @@ const AboutSection = () => {
               >
                 {profileSummary.aboutNarrative.map((paragraph) => (
                   <motion.p
-                    key={paragraph.slice(0, 22)}
+                    key={paragraph.slice(0, 24)}
                     className={styles.narrativeLine}
                     variants={staggerLineVariants}
                   >
                     {renderHighlightedText(paragraph)}
                   </motion.p>
                 ))}
+                <motion.p
+                  className={styles.narrativeMotto}
+                  variants={staggerLineVariants}
+                >
+                  {profileSummary.aboutMotto}
+                </motion.p>
               </motion.div>
             </div>
           </div>
@@ -513,12 +509,6 @@ const AboutSection = () => {
               <h3 className={styles.subTitle}>DATABOOK RECORD</h3>
             </div>
             <span className={styles.headRule} aria-hidden="true" />
-          </div>
-
-          <div className={styles.statsStrip}>
-            {dossierStats.map((stat) => (
-              <DossierCounter key={stat.id} stat={stat} />
-            ))}
           </div>
 
           <dl className={styles.dossierGrid}>
@@ -537,13 +527,51 @@ const AboutSection = () => {
                   <dt className={styles.cellLabel}>{entry.label}</dt>
                   <span className={styles.cellJp}>{entry.jp}</span>
                 </div>
-                <dd className={styles.cellValue}>{entry.value}</dd>
+
+                <dd className={styles.cellBody}>
+                  <div className={styles.cellMetaBar}>
+                    {entry.period && (
+                      <span className={styles.cellPeriodBadge}>{entry.period}</span>
+                    )}
+                    {entry.badge && (
+                      <span className={styles.cellIdBadge}>{entry.badge}</span>
+                    )}
+                  </div>
+
+                  <p className={styles.cellHighlight}>{entry.highlight}</p>
+
+                  {entry.meta && <p className={styles.cellMetaText}>{entry.meta}</p>}
+
+                  {entry.projects && (
+                    <div
+                      className={styles.dossierProjectList}
+                      aria-label="Personal projects"
+                    >
+                      {entry.projects.map((proj) => (
+                        <button
+                          key={proj.id}
+                          type="button"
+                          className={styles.dossierProjectChip}
+                          onClick={() => handleProjectSelect(proj.id)}
+                          aria-label={`Jump to ${proj.name} project`}
+                        >
+                          <span>{proj.name}</span>
+                          <span className={styles.chipArrow} aria-hidden="true">
+                            &rarr;
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </dd>
               </motion.div>
             ))}
           </dl>
+
+          <GitHubContributions />
         </div>
 
-        {/* ================= SECTION 3 — ORIGIN STORY (3 CINEMATIC PANELS) ================= */}
+        {/* ================= SECTION 3 — ORIGIN STORY (EDITORIAL VERTICAL TIMELINE) ================= */}
         <div className={styles.originBlock}>
           <div className={styles.subSectionHead}>
             <div>
@@ -555,55 +583,75 @@ const AboutSection = () => {
             <span className={styles.headRule} aria-hidden="true" />
           </div>
 
-          <div className={styles.actsGrid}>
-            {storyActs.map((act, idx) => {
-              const wipes = ["left", "right", "bottom"];
-              const spanClass =
-                idx === 0
-                  ? styles.actPanelOne
-                  : idx === 1
-                  ? styles.actPanelTwo
-                  : styles.actPanelThree;
+          <div ref={timelineRef} className={styles.timelineWrap}>
+            {/* Thin crimson vertical timeline rail tracking scroll progress */}
+            <div className={styles.timelineRail} aria-hidden="true">
+              <motion.span
+                className={styles.timelineProgress}
+                style={
+                  reduceMotion ? { scaleY: 1 } : { scaleY: timelineProgress }
+                }
+              />
+            </div>
 
-              return (
-                <MangaPanel
+            <div className={styles.timelineList}>
+              {storyActs.map((act, idx) => (
+                <motion.article
                   key={act.num}
-                  wipeFrom={wipes[idx]}
-                  narration={`${act.act} // ${act.period}`}
-                  sfx={idx === 1 ? "ゴゴゴ..." : undefined}
-                  variant={idx === 1 ? "night" : "paper"}
-                  delay={idx * 0.08}
-                  parallax
-                  className={`${styles.actPanel} ${spanClass}`}
+                  className={styles.timelineRow}
+                  initial={
+                    reduceMotion
+                      ? { opacity: 1, x: 0 }
+                      : { opacity: 0, x: -18 }
+                  }
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={viewportOnce}
+                  transition={
+                    reduceMotion
+                      ? { duration: 0 }
+                      : { ...inkSpring, delay: idx * 0.07 }
+                  }
                 >
-                  <div
-                    className={`${styles.actInner} ${
-                      idx === 2 ? styles.actInnerWide : ""
-                    }`}
-                  >
-                    <div className={styles.actContent}>
-                      <div className={styles.actHeaderRow}>
-                        <span className={styles.actBigNum} aria-hidden="true">
-                          {act.num}
-                        </span>
-                        <div className={styles.actTitles}>
-                          <span className={styles.actJp}>{act.jp}</span>
-                          <h4 className={styles.actHeading}>{act.title}</h4>
-                          <span className={styles.actPlace}>
-                            {`${act.period} · ${act.place}`}
-                          </span>
-                        </div>
-                      </div>
-                      <p className={styles.actCopy}>{act.caption}</p>
-                    </div>
+                  <span className={styles.timelineNode} aria-hidden="true">
+                    <span className={styles.timelineDiamond} />
+                  </span>
 
-                    <div className={styles.actArtStage}>
+                  <div className={styles.actEditorial}>
+                    <div className={styles.actEditorialTop}>
+                      <span className={styles.actBigNum} aria-hidden="true">
+                        {act.num}
+                      </span>
+                      <div className={styles.actMetaStack}>
+                        <div className={styles.actBadgeRow}>
+                          <span className={styles.actCodeStamp}>{act.act}</span>
+                          <span className={styles.actPeriodBadge}>
+                            {act.period}
+                          </span>
+                          <span className={styles.actJp}>{act.jp}</span>
+                        </div>
+                        <h4 className={styles.actHeading}>{act.title}</h4>
+                        <span className={styles.actPhaseLabel}>{act.phase}</span>
+                      </div>
+                    </div>
+                    <p className={styles.actCopy}>{act.caption}</p>
+                  </div>
+
+                  <MangaPanel
+                    wipeFrom="bottom"
+                    narration={`${act.act} // ${act.period}`}
+                    sfx={idx === 1 ? "覚醒" : undefined}
+                    variant={idx === 1 ? "night" : "paper"}
+                    delay={idx * 0.08}
+                    parallax={desktopMotion}
+                    className={styles.actVisualPanel}
+                  >
+                    <div className={styles.actVisualInner}>
                       <ActIllustration num={act.num} />
                     </div>
-                  </div>
-                </MangaPanel>
-              );
-            })}
+                  </MangaPanel>
+                </motion.article>
+              ))}
+            </div>
           </div>
         </div>
 
