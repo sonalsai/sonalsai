@@ -1,7 +1,6 @@
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
 import { HiDownload } from "react-icons/hi";
-import LiquidLogo from "../LiquidLogo/LiquidLogo";
 import { scrollToSection } from "../../utils/scrollToSection";
 import styles from "./Footer.module.scss";
 
@@ -23,11 +22,8 @@ const Footer = () => {
       <div className={styles.container}>
         <div className={styles.brandCol}>
           <div className={styles.brandHeader}>
-            <LiquidLogo size={52} />
-            <div>
-              <p className={styles.brandJp}>ソナル・サイ // END OF VOLUME</p>
-              <h2 className={styles.brandName}>SONAL SAI</h2>
-            </div>
+            <p className={styles.brandJp}>ソナル・サイ // END OF VOLUME</p>
+            <h2 className={styles.brandName}>SONAL SAI</h2>
           </div>
           <p className={styles.tagline}>
             Full-Stack Software Engineer building scalable React 19, Python,
@@ -50,7 +46,6 @@ const Footer = () => {
             <button type="button" onClick={() => handleSectionJump("projects")}>
               04 // Chapters
             </button>
-            <Link to="/about">05 // Full Story Arc</Link>
           </div>
         </div>
 

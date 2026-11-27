@@ -1,0 +1,528 @@
+@use "../../styles/variables" as *;
+
+$blade-crimson: #ED1C2E;
+$blade-cream: #F5EBDD;
+
+.livingBladeLayer {
+  --prox: 0;
+  position: absolute;
+  top: clamp(12px, 1.9vw, 28px);
+  // Positioned left of the CH.01-CH.04 spine with clean viewport breathing room
+  right: clamp(88px, 6.8vw, 112px);
+  z-index: 1;
+  // Scaled down ~7% vs prior sizing while preserving original diagonal orientation
+  width: clamp(154px, 13.8vw, 226px);
+  pointer-events: none;
+  user-select: none;
+
+  @media (max-width: 1023px) {
+    top: 10px;
+    right: 16px;
+    width: clamp(104px, 18vw, 144px);
+    opacity: 0.3;
+  }
+
+  @media (max-width: 600px) {
+    top: 12px;
+    right: 12px;
+    width: 94px;
+    opacity: 0.22;
+  }
+}
+
+.ambientPaused {
+  .swordIdleMotion,
+  .floatBit,
+  .brandSymbolGlow {
+    animation-play-state: paused !important;
+  }
+}
+
+/* ========== SUBTLE CRIMSON OUTER AURA ========== */
+.crimsonAura {
+  position: absolute;
+  inset: 6% -12% 8%;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 52% 54%,
+    rgba(237, 28, 46, 0.24) 0%,
+    rgba(237, 28, 46, 0.08) 44%,
+    transparent 72%
+  );
+  opacity: calc(0.16 + var(--prox, 0) * 0.44);
+  transform: scale(calc(0.95 + var(--prox, 0) * 0.14));
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.isSurging .crimsonAura {
+  opacity: 0.72;
+  transform: scale(1.08);
+}
+
+/* ========== CIRCULAR MANGA SHOCKWAVE ON SURGE ========== */
+.surgeShockwave {
+  position: absolute;
+  left: 53%;
+  top: 55%;
+  width: 160px;
+  height: 160px;
+  margin-left: -80px;
+  margin-top: -80px;
+  z-index: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(237, 28, 46, 0.78);
+  box-shadow:
+    0 0 0 1px rgba(245, 235, 221, 0.2),
+    inset 0 0 14px rgba(237, 28, 46, 0.22);
+  pointer-events: none;
+  animation: shockwaveExpand 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes shockwaveExpand {
+  0% {
+    transform: scale(0.24);
+    opacity: 0.68;
+  }
+  70% {
+    opacity: 0.22;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+/* ========== AMBIENT PARTICLES & INK FRAGMENTS ========== */
+.ambientParticles {
+  position: absolute;
+  inset: -6%;
+  z-index: 0;
+  pointer-events: none;
+
+  @media (max-width: 920px) {
+    display: none;
+  }
+}
+
+.floatBit {
+  position: absolute;
+  animation: bitDrift 6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.emberDot {
+  border-radius: 50%;
+  background: $blade-crimson;
+  box-shadow: 0 0 5px rgba(237, 28, 46, 0.5);
+}
+
+.inkShard {
+  background: $blade-crimson;
+  transform: rotate(35deg);
+  clip-path: polygon(50% 0%, 100% 60%, 30% 100%, 0% 35%);
+}
+
+.inkCream {
+  background: $blade-cream;
+  transform: rotate(-20deg);
+  clip-path: polygon(20% 0%, 100% 30%, 75% 100%, 0% 70%);
+}
+
+@keyframes bitDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.9);
+    opacity: 0.2;
+  }
+  50% {
+    transform: translate3d(4px, -13px, 0) scale(1.08);
+    opacity: 0.66;
+  }
+}
+
+/* ========== OCCASIONAL SURGE BURST PARTICLES ========== */
+.surgeBurstField {
+  position: absolute;
+  left: 53%;
+  top: 55%;
+  width: 0;
+  height: 0;
+  z-index: 2;
+  pointer-events: none;
+
+  @media (max-width: 920px) {
+    display: none;
+  }
+}
+
+.burstParticle {
+  position: absolute;
+  width: 4.5px;
+  height: 4.5px;
+  margin-left: -2.25px;
+  margin-top: -2.25px;
+  background: $blade-crimson;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  animation: burstOut 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes burstOut {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1.05);
+    opacity: 0.88;
+  }
+  100% {
+    transform: translate3d(var(--bx), var(--by), 0) rotate(var(--brot)) scale(0.35);
+    opacity: 0;
+  }
+}
+
+/* ========== CLICKABLE SWORD BUTTON & TRANSFORM PIPELINE ========== */
+.swordTrigger {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  outline: none;
+
+  &:focus-visible .swordArtwork {
+    filter: drop-shadow(0 0 6px rgba(237, 28, 46, 0.9));
+  }
+
+  @media (max-width: 1023px) {
+    pointer-events: none;
+    cursor: default;
+  }
+}
+
+.swordIdleMotion {
+  display: block;
+  width: 100%;
+  transform-origin: 50% 45%;
+  animation: bladeIdleFloat 6.8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  will-change: transform;
+
+  @media (max-width: 920px) {
+    animation: none;
+  }
+}
+
+@keyframes bladeIdleFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(1.5deg);
+  }
+}
+
+.swordProximityWrap {
+  display: block;
+  width: 100%;
+  transform-origin: 50% 50%;
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) rotate(var(--tilt, 0deg));
+  will-change: transform;
+}
+
+.swordSlashMotion {
+  position: relative;
+  display: block;
+  width: 100%;
+  transform-origin: 35% 22%;
+  will-change: transform;
+}
+
+.slashing {
+  animation: bladeSlashStrike 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes bladeSlashStrike {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  26% {
+    transform: translate3d(-10px, 8px, 0) rotate(-6deg);
+  }
+  58% {
+    transform: translate3d(3px, -3px, 0) rotate(2deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+.swordArtwork {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* ========== PERIODIC GLOW OVER BLADE'S RUNE SYMBOL ========== */
+.brandSymbolProx {
+  position: absolute;
+  left: 53%;
+  top: 55%;
+  width: 30%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  opacity: calc(0.55 + var(--prox, 0) * 0.45);
+  transform: translate(-50%, -50%) scale(calc(0.92 + var(--prox, 0) * 0.2));
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.brandSymbolGlow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(237, 28, 46, 0.78) 0%,
+    rgba(237, 28, 46, 0.25) 46%,
+    transparent 74%
+  );
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: symbolIdlePulse 5.2s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.isSurging .brandSymbolGlow {
+  animation: symbolSurgePulse 1.3s ease-out forwards;
+}
+
+@keyframes symbolIdlePulse {
+  0%,
+  100% {
+    opacity: 0.34;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.86;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes symbolSurgePulse {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.38);
+  }
+  100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+}
+
+/* ========== NARROW BLADE-MASKED ENERGY SWEEP (SLASH-ONLY) ========== */
+.bladeSurgeMask {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  mask-image: url("/about-sword.png");
+  -webkit-mask-image: url("/about-sword.png");
+  mask-size: contain;
+  -webkit-mask-size: contain;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-position: center;
+}
+
+.bladeSurgeStreak {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: 0;
+  height: 22%;
+  display: block;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(237, 28, 46, 0.6) 44%,
+    rgba(245, 235, 221, 0.88) 50%,
+    rgba(237, 28, 46, 0.6) 56%,
+    transparent 100%
+  );
+  animation: bladeSurgeSweep 0.72s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes bladeSurgeSweep {
+  0% {
+    transform: translate3d(0, -110%, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  78% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(0, 460%, 0);
+    opacity: 0;
+  }
+}
+
+/* ========== OCCASIONAL & CLICK SLASH TRAIL + INK SPLATTER + SFX PANEL ========== */
+.slashFxLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.slashArcTrail {
+  position: absolute;
+  left: -24%;
+  top: 48%;
+  width: 146%;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    $blade-crimson 28%,
+    $blade-cream 62%,
+    $blade-crimson 90%,
+    transparent 100%
+  );
+  box-shadow: 0 0 8px rgba(237, 28, 46, 0.7);
+  transform-origin: 18% 50%;
+  animation: slashArcFade 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slashArcFade {
+  0% {
+    transform: rotate(-34deg) scaleX(0.06);
+    opacity: 0;
+  }
+  22% {
+    transform: rotate(-34deg) scaleX(1.02);
+    opacity: 0.96;
+  }
+  100% {
+    transform: rotate(-34deg) scaleX(1.1);
+    opacity: 0;
+  }
+}
+
+.slashSplatter {
+  position: absolute;
+  right: -12%;
+  top: 22%;
+  width: 48px;
+  height: 48px;
+  pointer-events: none;
+  transform-origin: left bottom;
+  animation: splatterFade 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes splatterFade {
+  0% {
+    transform: scale(0.4) translate3d(-12px, 8px, 0);
+    opacity: 0;
+  }
+  24% {
+    transform: scale(1.05) translate3d(0, 0, 0);
+    opacity: 0.92;
+  }
+  100% {
+    transform: scale(1.18) translate3d(6px, -4px, 0);
+    opacity: 0;
+  }
+}
+
+// Compact manga sound-effect panel: black bg, cream border, crimson offset shadow
+// Positioned cleanly near the upper-right hilt clear of vertical Japanese text & CH spine
+.slashSfxPanel {
+  position: absolute;
+  left: 52%;
+  top: 6%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 5px 9px 6px;
+  background: $night-bg;
+  border: 2px solid $blade-cream;
+  box-shadow: 4px 4px 0 $blade-crimson;
+  animation: sfxPanelFade 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+  @media (max-width: 1023px) {
+    display: none;
+  }
+}
+
+.sfxKanji {
+  font-family: $font-jp;
+  font-size: clamp(1rem, 1.55vw, 1.25rem);
+  font-weight: 900;
+  line-height: 1.05;
+  color: $blade-cream;
+  text-shadow: 2px 2px 0 $blade-crimson;
+}
+
+.sfxSub {
+  font-family: $font-mono;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  color: $blade-crimson;
+  white-space: nowrap;
+}
+
+@keyframes sfxPanelFade {
+  0% {
+    transform: translate3d(10px, 8px, 0) scale(0.75) rotate(-5deg);
+    opacity: 0;
+  }
+  22% {
+    transform: translate3d(0, 0, 0) scale(1.06) rotate(-2deg);
+    opacity: 1;
+  }
+  72% {
+    transform: translate3d(-2px, -2px, 0) scale(1) rotate(-2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-4px, -6px, 0) scale(0.95) rotate(-1deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crimsonAura,
+  .swordIdleMotion,
+  .swordProximityWrap,
+  .swordSlashMotion,
+  .brandSymbolGlow,
+  .floatBit {
+    transition: none;
+    animation: none;
+  }
+
+  .ambientParticles,
+  .surgeShockwave,
+  .surgeBurstField,
+  .bladeSurgeMask,
+  .slashFxLayer {
+    display: none;
+  }
+}

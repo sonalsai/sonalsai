@@ -5,8 +5,8 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 4px;
-  background: rgba(16, 16, 16, 0.18);
+  height: 3px;
+  background: rgba(16, 16, 16, 0.16);
   z-index: 1100;
   pointer-events: none;
 }
@@ -18,82 +18,135 @@
   transform-origin: 0% 50%;
 }
 
+// Slim vertical manga margin selector — high contrast ink strip without boxy card borders/shadows
 .spine {
   position: fixed;
-  right: 18px;
+  right: 14px;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 900;
+  z-index: 950;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 10px 8px;
-  background: rgba(13, 13, 18, 0.88);
-  border: 2px solid $ink-black;
-  box-shadow: 4px 4px 0 $accent-crimson;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 12px 9px 12px 10px;
+  background: rgba(16, 16, 16, 0.88);
+  border-left: 2px solid rgba(229, 30, 42, 0.45);
 
-  // Compact bottom-right bar on tablet/mobile: dots only, active chapter labelled.
-  @media (max-width: 1120px) {
-    top: auto;
-    bottom: 14px;
-    right: 12px;
-    transform: none;
-    flex-direction: row;
-    gap: 10px;
-    padding: 8px 10px;
+  @media (max-width: 768px) {
+    right: 0;
+    gap: 11px;
+    padding: 9px 6px 9px 8px;
 
-    .code {
+    .prefix {
       display: none;
     }
 
-    .active .code {
-      display: inline;
+    .code {
+      font-size: 0.62rem;
     }
+
+    .hoverLine {
+      width: 8px;
+    }
+  }
+}
+
+.spineRail {
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  right: 12.5px;
+  width: 1px;
+  background: rgba(156, 156, 174, 0.25);
+  pointer-events: none;
+
+  @media (max-width: 768px) {
+    right: 9.5px;
   }
 }
 
 .marker {
-  display: flex;
+  position: relative;
+  display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 7px;
   color: $muted-text;
   font-family: $font-mono;
   font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  transition: color 0.2s ease, transform 0.2s ease;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.18s ease;
 
-  &:hover {
+  &:focus-visible {
+    outline: 2px solid $accent-crimson;
+    outline-offset: 2px;
+  }
+
+  &:hover,
+  &:focus-visible {
     color: $manga-paper;
-    transform: translateX(-2px);
+
+    .hoverLine {
+      transform: scaleX(1);
+    }
+
+    .diamond {
+      border-color: $accent-crimson;
+    }
   }
 
   &.active {
     color: $manga-paper;
+    text-shadow: 0 0 10px rgba(229, 30, 42, 0.45);
 
-    .dot {
-      border-color: $manga-paper;
-      transform: scale(1.25) rotate(45deg);
+    .hoverLine {
+      transform: scaleX(0.65);
+      background: $accent-crimson;
+    }
+
+    .diamond {
+      border-color: $accent-crimson;
+      transform: rotate(45deg) scale(1.18);
+      box-shadow: 0 0 8px rgba(229, 30, 42, 0.55);
     }
   }
 }
 
+.hoverLine {
+  width: 12px;
+  height: 1.5px;
+  background: $accent-crimson;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease;
+}
+
 .code {
   line-height: 1;
+  user-select: none;
 }
 
-.dot {
+.prefix {
+  letter-spacing: 0.05em;
+}
+
+.diamond {
   position: relative;
-  width: 9px;
-  height: 9px;
-  border: 2px solid $muted-text;
-  background: transparent;
-  transition: all 0.2s ease;
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid $muted-text;
+  background: $night-bg;
+  transform: rotate(45deg);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-// Shared red fill that slides between markers (Framer layoutId).
-.activeDot {
+.activeDiamond {
   position: absolute;
   inset: 0;
   background: $accent-crimson;

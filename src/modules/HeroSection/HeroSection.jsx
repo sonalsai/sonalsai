@@ -21,7 +21,6 @@ const T = {
   notes: (i) => at(0.9 + i * 0.08, 0.5),
   info: (i) => at(1.2 + i * 0.07, 0.45),
   ticker: at(1.1, 0.5),
-  katana: at(0.35, 0.85),
 };
 
 const SHADOW_OFF = "0px 0px 0px #E51E2A";
@@ -49,7 +48,6 @@ const useParallax = () => {
     moon: useDepth(mx, my, 6),
     portrait: useDepth(mx, my, 14),
     title: useDepth(mx, my, -8),
-    katana: useDepth(mx, my, 3),
     onPointerMove: (e) => {
       if (!enabled) return;
       const r = e.currentTarget.getBoundingClientRect();
@@ -84,40 +82,13 @@ const HeroSection = ({ heroReady = true, onReplayDomain }) => {
       onPointerMove={parallax.onPointerMove}
       onPointerLeave={parallax.onPointerLeave}
     >
-      {/* Layer 1: paper, rays, halftone, ink scratches */}
+      {/* Layer 1: paper, rays, halftone */}
       <div className={styles.halftoneTopLeft} aria-hidden="true" />
       <div className={styles.halftoneBottomRight} aria-hidden="true" />
       <div className={styles.speedLines} aria-hidden="true" />
-      <svg className={styles.scratches} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M6 5 L42 21 M28 2 L54 15 M33 9 L47 13" />
-      </svg>
-      <svg className={styles.filters} aria-hidden="true">
-        <defs>
-          <filter id="katana-alpha" x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
-            <feColorMatrix
-              type="matrix"
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1 0 0 0 1"
-              result="whiteKeyed"
-            />
-            <feComposite in="whiteKeyed" in2="SourceAlpha" operator="in" />
-          </filter>
-        </defs>
-      </svg>
 
       {/* Layers 2-3: blood moon + portrait, aligned to the photo's face centre. */}
       <div className={styles.visual} aria-hidden="true">
-        <motion.div
-          className={styles.katanaReveal}
-          variants={{
-            hidden: { opacity: 0, x: 24, y: 24, rotate: 140 },
-            shown: { opacity: 1, x: 0, y: 0, rotate: 135 },
-          }}
-          transition={reduceMotion ? { duration: 0 } : T.katana}
-        >
-          <div className={styles.katanaFloat}>
-            <motion.img src="/hero-katana.png" alt="" className={styles.katana} style={parallax.katana} />
-          </div>
-        </motion.div>
         <motion.div className={styles.portraitLayer} style={parallax.moon}>
           <div className={styles.moonGlow} />
           <motion.div
@@ -275,6 +246,37 @@ const HeroSection = ({ heroReady = true, onReplayDomain }) => {
           </motion.div>
         </div>
       </div>
+
+      {/* Bottom-right ink Brand mark — stamped tilted left with cursed crimson aura */}
+      <motion.div
+        className={styles.brandMark}
+        aria-hidden="true"
+        variants={{
+          hidden: { opacity: 0, scale: 1.42, rotate: -19 },
+          shown: { opacity: 1, scale: 1, rotate: -11 },
+        }}
+        transition={
+          reduceMotion
+            ? { duration: 0 }
+            : { delay: 0.95, type: "spring", stiffness: 300, damping: 21 }
+        }
+      >
+        <div
+          className={`${styles.brandMotion} ${
+            heroReady && !reduceMotion ? styles.brandLive : ""
+          }`}
+        >
+          <span className={styles.brandAura} />
+          <img
+            src="/hero-brand.png"
+            width="417"
+            height="931"
+            decoding="async"
+            alt=""
+            className={styles.brandImg}
+          />
+        </div>
+      </motion.div>
 
       {/* Bottom technology ticker */}
       <motion.div

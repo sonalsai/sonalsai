@@ -58,7 +58,17 @@ export const profileSummary = {
   roleBadge: "CHAPTER 01 // FULL STACK ENGINEER",
   headlineRole: "React 19 • Python • TypeScript • Real-Time • DevSecOps",
   bioShort:
-    "I craft high-velocity interfaces, distributed backends, and resilient real-time experiences — turning complex engineering challenges into crisp, production-grade software.",
+    "Full-stack software engineer from Thrissur, Kerala crafting high-velocity React 19 & TypeScript interfaces backed by resilient Python APIs, multi-tenant PostgreSQL architectures, and hardened containers.",
+  aboutNarrative: [
+    "I’m Sonal Sai, a full-stack and frontend-focused software engineer based in Kerala, India, turning complex multi-tenant workflows and product requirements into crisp, resilient software.",
+    "My craft bridges responsive React 19 & TypeScript interfaces with Python backend APIs, security architecture, and 15+ independent developer, AI, and Android builds.",
+  ],
+  aboutHighlights: [
+    { label: "BASE", value: "Thrissur / Trivandrum, IN" },
+    { label: "EXPERIENCE", value: "Jun 2024 – Present" },
+    { label: "EDUCATION", value: "Diploma CS · 7.8 CGPA" },
+    { label: "BUILDS", value: "15+ Personal Projects" },
+  ],
   tickerItems: [
     "REACT 19",
     "PYTHON",
@@ -560,91 +570,171 @@ export const projects = [
   },
 ];
 
-// ========== PERSONAL STORY ARCS (NO COMPANY PROJECT DETAILS) ==========
+// ========== PERSONAL STORY ARCS & DOSSIER DATA (NO COMPANY PROJECT DETAILS) ==========
+export const dossierStats = [
+  {
+    id: "projects",
+    value: 15,
+    decimals: 0,
+    suffix: "+",
+    label: "Personal Projects",
+    jp: "個人開発",
+  },
+  {
+    id: "commits",
+    value: 400,
+    decimals: 0,
+    suffix: "+",
+    label: "Production Commits (8 Mo)",
+    jp: "本番実装",
+  },
+  {
+    id: "locales",
+    value: 10,
+    decimals: 0,
+    suffix: "",
+    label: "Localized Languages",
+    jp: "多言語対応",
+  },
+  {
+    id: "cgpa",
+    value: 7.8,
+    decimals: 1,
+    suffix: "",
+    label: "Diploma CS CGPA",
+    jp: "工学成績",
+  },
+];
+
+export const dossierEntries = [
+  {
+    code: "01",
+    label: "EXPERIENCE",
+    jp: "経歴",
+    value: "June 2024 – Present · Software Engineer, Full Stack (AOT Technologies · Trivandrum)",
+  },
+  {
+    code: "02",
+    label: "LOCATION",
+    jp: "拠点",
+    value: "Thrissur / Trivandrum, Kerala, India",
+  },
+  {
+    code: "03",
+    label: "PROJECTS",
+    jp: "制作実績",
+    value: "15+ Personal Builds (DevDesk, SwiftDrop Web, Xlernz, GitQuest, FlashX, MyUsiq)",
+  },
+  {
+    code: "04",
+    label: "EDUCATION",
+    jp: "学歴",
+    value: "Diploma in Computer Engineering · MTI, Thrissur (2021 – 2024 · CGPA 7.8 / 10)",
+  },
+];
+
 export const storyActs = [
   {
-    act: "ACT I // THE SPARK",
+    num: "01",
+    act: "ACT I",
+    title: "THE SPARK",
     jp: "第一幕",
     period: "2021 – 2024",
     place: "MTI, Thrissur",
     caption:
-      "Built fundamentals in Data Structures, Algorithms, and web engineering — turning curiosity into real code.",
+      "Completed my Diploma in Computer Engineering (7.8 CGPA), mastering Data Structures, Algorithms, core web technologies, and modular software design through hands-on coding.",
   },
   {
-    act: "ACT II // PRODUCTION BATTLES",
+    num: "02",
+    act: "ACT II",
+    title: "PRODUCTION CRAFT",
     jp: "第二幕",
-    period: "2024 – PRESENT",
+    period: "JUNE 2024 – PRESENT",
     place: "AOT Technologies",
     caption:
-      "Grew into a full-stack engineer mastering Python, React 19, TypeScript, real-time streaming, multi-tenant security, and DevSecOps.",
+      "Delivered high-velocity production engineering (~400 commits across 8 months), sharpening React 19, TypeScript, Python/Flask APIs, PostgreSQL RLS, RBAC security, NATS/Celery async pipelines, and DevSecOps.",
   },
   {
-    act: "ACT III // INDIE BUILDER LAB",
+    num: "03",
+    act: "ACT III",
+    title: "INDIE BUILDER LAB",
     jp: "第三幕",
     period: "SIDE QUESTS",
     place: "15+ Personal Builds",
     caption:
-      "Shipping local-first DevTools, WebRTC apps, gamified Git & CS platforms, and Jetpack Compose Android apps.",
+      "Designing and shipping DevDesk, SwiftDrop Web, Xlernz, GitQuest, MangaMojo, and Kotlin/Jetpack Compose Android apps with an obsession for speed, usability, and craft.",
   },
 ];
 
 export const engineeringPillars = [
   {
+    num: "01",
     code: "PILLAR 01",
-    title: "Frontend Craft & Motion",
-    stack: "React 19 • TypeScript • Next.js • Vite • i18next",
+    jp: "技術一 // UI & MOTION",
+    annotation: "SPEC // ACCESSIBLE ARCHITECTURE & VISUAL RUNTIME",
+    title: "FRONTEND CRAFT & MOTION",
+    stack: "React 19 • TypeScript • Next.js • Vite • bpmn-js • i18next",
     points: [
       "Designing accessible, responsive component systems with strict TypeScript contracts and lazy-loaded bundles.",
-      "Building interactive visual editors, real-time dashboards, and multi-locale interfaces.",
+      "Building interactive workflow & decision modelers alongside 10-locale internationalized dashboards.",
       "Crafting purposeful motion choreography with Framer Motion springs, Anime.js timelines, and SVG animations.",
     ],
   },
   {
+    num: "02",
     code: "PILLAR 02",
-    title: "Backend & Distributed Systems",
-    stack: "Python • Flask • FastAPI • PostgreSQL • Celery • NATS",
+    jp: "技術二 // DISTRIBUTED CORE",
+    annotation: "SPEC // RUNTIME ISOLATION & EVENT PIPELINES",
+    title: "BACKEND & DISTRIBUTED SYSTEMS",
+    stack: "Python • Flask • FastAPI • PostgreSQL RLS • Celery • NATS • MCP",
     points: [
-      "Architecting clean REST APIs, event-driven workers, and pub/sub pipelines that stay reliable under load.",
-      "Implementing strict multi-tenant data isolation using PostgreSQL Row-Level Security (RLS) and forward migrations.",
-      "Engineering WebRTC & WebSocket real-time communication and AI-assisted Model Context Protocol (MCP) integrations.",
+      "Architecting clean REST APIs, BPMN 2.0 workflow execution engines, event-driven workers, and pub/sub streams.",
+      "Implementing strict multi-tenant data isolation using PostgreSQL Row-Level Security (RLS) and Alembic migrations.",
+      "Engineering WebRTC & WebSocket real-time communication and Model Context Protocol (MCP) tool integrations.",
     ],
   },
   {
+    num: "03",
     code: "PILLAR 03",
-    title: "Security & DevSecOps",
-    stack: "Docker • Keycloak (OIDC) • RBAC • Grafana • GitHub Actions",
+    jp: "技術三 // BARRIER SHIELD",
+    annotation: "SPEC // HARDENED CONTAINERS & ZERO-TRUST AUTH",
+    title: "SECURITY & DEVSECOPS",
+    stack: "Docker • Keycloak (OIDC) • RBAC • HMAC • Grafana • GitHub Actions • uv",
     points: [
-      "Hardening containerized services via minimal base images, CVE audits, and secret-free build pipelines.",
+      "Hardening containerized services via minimal base images, CVE remediation, and secret-free build pipelines.",
       "Enforcing scoped RBAC, HMAC-signed event verification, replay protection, and fail-closed authentication.",
-      "Instrumenting observability dashboards and fast CI/CD workflows.",
+      "Instrumenting Grafana observability dashboards, Celery/Flower monitoring, and high-speed uv CI workflows.",
     ],
   },
   {
+    num: "04",
     code: "PILLAR 04",
-    title: "Mobile & Indie Product Lab",
-    stack: "Kotlin • Jetpack Compose • Room • Vitest • Playwright",
+    jp: "技術四 // FIELD BUILDS",
+    annotation: "SPEC // MOBILE, DEVTOOLS & AUTOMATED VERIFICATION",
+    title: "MOBILE & INDIE PRODUCT LAB",
+    stack: "Kotlin • Jetpack Compose • Room • Hilt • Playwright • Vitest • pytest",
     points: [
       "Building offline-first Android apps with Material 3, Room persistence, and Hilt dependency injection.",
       "Creating interactive learning platforms and local-first developer utilities tested with Vitest, pytest, and Playwright.",
-      "Treating every project like a story chapter with crisp UX and strong engineering fundamentals.",
+      "Treating every project like a story chapter with crisp UX, linting hygiene, and resilient engineering fundamentals.",
     ],
   },
 ];
 
 export const careerTimeline = [
   {
-    period: "2024 – Present",
+    period: "Jun 2024 – Present",
     role: "Software Engineer, Full Stack",
-    org: "AOT Technologies",
+    org: "AOT Technologies · Trivandrum",
     description:
-      "Full-stack engineering across Python, React 19, TypeScript, real-time WebSocket/streaming pipelines, multi-tenant PostgreSQL architectures, Keycloak/RBAC security, and containerized observability.",
+      "Shipping full-stack capabilities across Python (Flask/FastAPI/Celery), React 19 & TypeScript interfaces, interactive BPMN 2.0/DMN diagram tooling, multi-tenant PostgreSQL Row-Level Security, scoped RBAC & Keycloak OIDC, 10-locale i18n systems, NATS event pipelines with HMAC verification, container hardening, and Grafana/Flower observability.",
   },
   {
     period: "2021 – 2024",
     role: "Diploma in Computer Engineering",
     org: "Maharaja’s Technological Institute (MTI), Thrissur",
     description:
-      "Focused on Data Structures, Algorithms, Web Development, and Software Engineering principles. Graduated with a CGPA of 7.8 / 10.",
+      "Studied Data Structures, Algorithms, Database Systems, Web Development, and core Software Engineering principles. Graduated with a CGPA of 7.8 / 10 while actively building personal full-stack web applications.",
   },
 ];
 

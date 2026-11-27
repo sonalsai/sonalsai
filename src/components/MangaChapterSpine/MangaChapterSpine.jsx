@@ -5,15 +5,15 @@ import styles from "./MangaChapterSpine.module.scss";
 import { scrollToSection } from "../../utils/scrollToSection";
 
 const CHAPTERS = [
-  { id: "hero", code: "01", label: "COVER" },
-  { id: "about", code: "02", label: "STORY" },
-  { id: "skills", code: "03", label: "ARSENAL" },
-  { id: "projects", code: "04", label: "CHAPTERS" },
+  { id: "hero", code: "01", label: "Cover" },
+  { id: "about", code: "02", label: "Origin Story" },
+  { id: "skills", code: "03", label: "Skills & Arsenal" },
+  { id: "projects", code: "04", label: "Featured Chapters" },
 ];
 
 /**
- * Global manga volume reading progress bar, optional right-edge chapter spine,
- * and shared SVG displacement filter for the scrolled liquid-glass navbar.
+ * Global manga reading progress bar, primary vertical CH.01-CH.04 chapter navigation,
+ * and shared SVG ink/displacement filters.
  */
 const MangaChapterSpine = ({ showSpine = true, ready = true }) => {
   const { scrollYProgress } = useScroll();
@@ -27,15 +27,17 @@ const MangaChapterSpine = ({ showSpine = true, ready = true }) => {
 
   useEffect(() => {
     const onScroll = () => {
-      const marker = window.scrollY + window.innerHeight * 0.35;
-      for (const ch of CHAPTERS) {
+      const marker = window.scrollY + window.innerHeight * 0.36;
+      for (let i = CHAPTERS.length - 1; i >= 0; i -= 1) {
+        const ch = CHAPTERS[i];
         const el = document.getElementById(ch.id);
         if (!el) continue;
-        if (marker >= el.offsetTop && marker < el.offsetTop + el.offsetHeight) {
+        if (marker >= el.offsetTop) {
           setActiveId(ch.id);
-          break;
+          return;
         }
       }
+      setActiveId("hero");
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -45,7 +47,7 @@ const MangaChapterSpine = ({ showSpine = true, ready = true }) => {
 
   return (
     <>
-      {/* Shared lightweight SVG displacement filter for Liquid Glass UI accents */}
+      {/* Shared lightweight SVG filters */}
       <svg
         aria-hidden="true"
         style={{ position: "absolute", width: 0, height: 0, pointerEvents: "none" }}
@@ -67,7 +69,6 @@ const MangaChapterSpine = ({ showSpine = true, ready = true }) => {
               yChannelSelector="G"
             />
           </filter>
-          {/* Photo -> manga screentone: grayscale, posterized ink tones, edge linework */}
           <filter
             id="manga-ink"
             x="0"
@@ -105,16 +106,13 @@ const MangaChapterSpine = ({ showSpine = true, ready = true }) => {
             height="100%"
             colorInterpolationFilters="sRGB"
           >
-            {/* Blue-sky key: alpha = 2.4*(R - B) + 1.1, so sky -> 0, skin/hair/clothes -> 1 */}
             <feColorMatrix
               type="matrix"
               values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.4 0 -2.4 0 1.1"
               result="key"
             />
             <feColorMatrix in="SourceGraphic" type="saturate" values="0" result="raw" />
-            {/* Phone-camera noise would otherwise ink into speckle */}
             <feGaussianBlur in="raw" stdDeviation="0.8" result="soft" />
-            {/* Lift shadows so low-light eye sockets ink as grey, not solid black */}
             <feComponentTransfer in="soft" result="gray">
               <feFuncR type="gamma" exponent="0.6" />
               <feFuncG type="gamma" exponent="0.6" />
@@ -141,7 +139,6 @@ const MangaChapterSpine = ({ showSpine = true, ready = true }) => {
             <feBlend in="tone" in2="ink" mode="multiply" result="manga" />
             <feComposite in="manga" in2="key" operator="in" />
           </filter>
-          {/* Rough ink edge + speckled print holes for the hero's red circle */}
           <filter id="ink-distress" x="-10%" y="-10%" width="120%" height="120%">
             <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="3" result="warp" />
             <feDisplacementMap
@@ -169,16 +166,16 @@ const MangaChapterSpine = ({ showSpine = true, ready = true }) => {
         <motion.div className={styles.topFill} style={{ scaleX }} />
       </div>
 
-      {/* Desktop Chapter Index Spine */}
+      {/* Slim Primary Vertical Chapter Selector (CH.01 - CH.04) */}
       {showSpine && (
-        <motion.aside
+        <motion.nav
           className={styles.spine}
           aria-label="Chapter Navigation"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: ready ? 1 : 0 }}
-          // Appears after the Hero entrance finishes.
-          transition={{ duration: 0.4, delay: ready ? 1.1 : 0 }}
+          initial={{ opacity: 0, x: 10 }}
+          animate={{ opacity: ready ? 1 : 0, x: ready ? 0 : 10 }}
+          transition={{ duration: 0.35, delay: ready ? 0.9 : 0 }}
         >
+          <span className={styles.spineRail} aria-hidden="true" />
           {CHAPTERS.map((ch) => {
             const isActive = activeId === ch.id;
             return (
@@ -187,14 +184,20 @@ const MangaChapterSpine = ({ showSpine = true, ready = true }) => {
                 type="button"
                 onClick={() => scrollToSection(ch.id)}
                 className={`${styles.marker} ${isActive ? styles.active : ""}`}
-                title={`CH.${ch.code} ${ch.label}`}
+                title={`CH.${ch.code} — ${ch.label}`}
+                aria-label={`CH.${ch.code} ${ch.label}`}
+                aria-current={isActive ? "location" : undefined}
               >
-                <span className={styles.code}>CH.{ch.code}</span>
-                <span className={styles.dot}>
+                <span className={styles.hoverLine} aria-hidden="true" />
+                <span className={styles.code}>
+                  <span className={styles.prefix}>CH.</span>
+                  {ch.code}
+                </span>
+                <span className={styles.diamond} aria-hidden="true">
                   {isActive && (
                     <motion.span
-                      layoutId="spineActiveDot"
-                      className={styles.activeDot}
+                      layoutId="spineActiveDiamond"
+                      className={styles.activeDiamond}
                       transition={{ type: "spring", stiffness: 420, damping: 30 }}
                     />
                   )}
@@ -202,7 +205,7 @@ const MangaChapterSpine = ({ showSpine = true, ready = true }) => {
               </button>
             );
           })}
-        </motion.aside>
+        </motion.nav>
       )}
     </>
   );
