@@ -6,6 +6,7 @@ import HeroSection from "./modules/HeroSection/HeroSection";
 import Skills from "./modules/Skills/Skills";
 import Projects from "./modules/Projects/Projects";
 import AboutSection from "./modules/AboutSection/AboutSection";
+import ProjectDossier from "./modules/ProjectDossier/ProjectDossier";
 import MangaChapterSpine from "./components/MangaChapterSpine/MangaChapterSpine";
 import DomainExpansion from "./components/DomainExpansion/DomainExpansion";
 import Footer from "./components/Footer/Footer";
@@ -103,6 +104,13 @@ function App() {
           path="/about"
           element={
             <Navigate to="/" state={{ scrollTo: "about" }} replace />
+          }
+        />
+        <Route path="/projects/:slug" element={<ProjectDossier />} />
+        <Route
+          path="/projects"
+          element={
+            <Navigate to="/" state={{ scrollTo: "projects" }} replace />
           }
         />
       </Routes>

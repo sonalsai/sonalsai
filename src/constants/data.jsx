@@ -5,7 +5,6 @@ import {
   FaPython,
   FaDocker,
   FaShieldAlt,
-  FaAndroid,
 } from "react-icons/fa";
 import {
   SiTypescript,
@@ -21,29 +20,25 @@ import {
   SiPytest,
   SiVitest,
   SiEslint,
-  SiPostman,
   SiKeycloak,
   SiFirebase,
-  SiTailwindcss,
-  SiFastapi,
+  SiPrisma,
+  SiExpress,
+  SiMui,
+  SiWebrtc,
+  SiJson,
 } from "react-icons/si";
 import {
   MdPlayCircleOutline,
-  MdSubtitles,
   MdTranslate,
   MdHub,
   MdAccountTree,
-  MdVideogameAsset,
-  MdMenuBook,
-  MdMusicNote,
 } from "react-icons/md";
 import {
   TbBrandSocketIo,
-  TbRocket,
   TbSettings,
   TbShieldCheck,
   TbTestPipe,
-  TbWorldWww,
 } from "react-icons/tb";
 import { BiPalette } from "react-icons/bi";
 
@@ -60,9 +55,10 @@ export const profileSummary = {
   bioShort:
     "Full-stack software engineer from Thrissur, Kerala crafting high-velocity React 19 & TypeScript interfaces backed by resilient Python APIs, multi-tenant PostgreSQL architectures, and hardened containers.",
   aboutNarrative: [
-    "I’m Sonal Sai, a full-stack and frontend-focused software engineer based in Kerala, India, turning complex multi-tenant workflows and product requirements into crisp, resilient software.",
-    "My craft bridges responsive React 19 & TypeScript interfaces with Python backend APIs, security architecture, and 15+ independent developer, AI, and Android builds.",
+    "I'm Sonal Sai, a full-stack engineer from Kerala, India, building responsive interfaces, scalable applications, and reliable backend systems.",
+    "From multi-tenant platforms and real-time applications to independent web and Android ecosystems, I enjoy exploring system architecture to turn ideas into intuitive products that make a difference.",
   ],
+  aboutMotto: "Always learning. Always building. Never settling.",
   aboutHighlights: [
     { label: "BASE", value: "Thrissur / Trivandrum, IN" },
     { label: "EXPERIENCE", value: "Jun 2024 – Present" },
@@ -282,387 +278,536 @@ export const skills = {
   ],
 };
 
-// ========== PROJECTS DATA (CURATED PERSONAL & GITHUB REPOS ONLY) ==========
+// ========== FEATURED PROJECTS ARCHIVE (EXACT 5 CURATED WORKS) ==========
 export const projectCategories = [
-  { id: "all", label: "All Chapters" },
-  { id: "web", label: "Web & DevTools" },
-  { id: "games", label: "Games & Learning" },
-  { id: "mobile", label: "Android" },
+  { id: "all", label: "All Works" },
+  { id: "edtech", label: "EdTech & Sandboxes" },
+  { id: "realtime", label: "Real-Time & P2P" },
+  { id: "devtools", label: "Developer Tooling" },
 ];
 
 export const projects = [
   {
-    id: "devdesk",
-    chapter: "CH. 01",
-    jpChapter: "第01話",
-    name: "DevDesk",
-    category: "web",
-    previewType: "api",
-    description:
-      "Local-first developer workspace combining REST, GraphQL, WebSocket and SSE clients, OpenAPI/Postman/HAR import, mock server, collection runner, assertions, and offline PWA support.",
-    technologies: [
-      { name: "TypeScript", icon: <SiTypescript /> },
-      { name: "React", icon: <FaReact /> },
-      { name: "GraphQL / WS", icon: <TbBrandSocketIo /> },
-      { name: "Vitest", icon: <SiVitest /> },
-    ],
-    visibility: "public",
-    deployed: false,
-    featured: true,
-    githubUrl: "https://github.com/sonalsai/DevDesk",
-  },
-  {
-    id: "swiftdrop-web",
-    chapter: "CH. 02",
-    jpChapter: "第02話",
-    name: "SwiftDrop Web",
-    category: "web",
-    previewType: "p2p",
-    description:
-      "Browser-based peer-to-peer file sharing using WebRTC for direct transfers and a custom WebSocket signaling server for instant room-based connections.",
-    technologies: [
-      { name: "React 19", icon: <FaReact /> },
-      { name: "Node.js", icon: <FaNodeJs /> },
-      { name: "WebRTC", icon: <TbWorldWww /> },
-      { name: "WebSocket", icon: <TbBrandSocketIo /> },
-    ],
-    visibility: "public",
-    deployed: true,
-    featured: true,
-    githubUrl: "https://github.com/sonalsai/SwiftDrop-Web",
-    liveUrl: "https://swift-drop-web.vercel.app/",
-  },
-  {
-    id: "audiotranscription",
-    chapter: "CH. 03",
-    jpChapter: "第03話",
-    name: "Audio Transcription",
-    category: "web",
-    previewType: "waveform",
-    description:
-      "Real-time speech-to-text dashboard with animated recording controls, live WebSocket streaming, typewriter transcript output, and persistent sessions.",
-    technologies: [
-      { name: "React", icon: <FaReact /> },
-      { name: "Vite", icon: <SiVite /> },
-      { name: "WebSockets", icon: <MdSubtitles /> },
-      { name: "Node.js", icon: <FaNodeJs /> },
-    ],
-    visibility: "public",
-    deployed: true,
-    featured: true,
-    githubUrl: "https://github.com/sonalsai/AudioTranscription",
-    liveUrl: "https://audio-transcription-nu.vercel.app/",
-  },
-  {
-    id: "mangamojo",
-    chapter: "CH. 04",
-    jpChapter: "第04話",
-    name: "MangaMojo",
-    category: "mobile",
-    previewType: "manga",
-    description:
-      "Local-first, multi-source Android manga reader featuring an on-device library, search aggregation, chapter fallback, history, bookmarks, offline downloads, and provider health checks.",
-    technologies: [
-      { name: "Kotlin", icon: <SiKotlin /> },
-      { name: "Jetpack Compose", icon: <FaAndroid /> },
-      { name: "Room / DataStore", icon: <MdMenuBook /> },
-    ],
-    visibility: "private",
-    deployed: false,
-    featured: true,
-  },
-  {
-    id: "gitquest",
-    chapter: "CH. 05",
-    jpChapter: "第05話",
-    name: "GitQuest",
-    category: "games",
-    previewType: "terminal",
-    description:
-      "Interactive Git learning platform with 17 levels, 64 lessons and 64 challenges running real Git commands inside isolated sandbox repositories with state-based validation and exams.",
-    technologies: [
-      { name: "Next.js 16", icon: <SiNextdotjs /> },
-      { name: "TypeScript", icon: <SiTypescript /> },
-      { name: "PostgreSQL", icon: <SiPostgresql /> },
-      { name: "Docker", icon: <FaDocker /> },
-    ],
-    visibility: "private",
-    deployed: false,
-    featured: true,
-  },
-  {
     id: "xlernz",
-    chapter: "CH. 06",
-    jpChapter: "第06話",
-    name: "Xlernz",
-    category: "games",
-    previewType: "grid",
+    slug: "xlernz",
+    aliasIds: [],
+    number: "01",
+    chapter: "ACT 01",
+    jpLabel: "第01話 // 基礎工学学習",
+    shortName: "Xlernz",
+    name: "Xlernz — Learn the Core of Software Engineering.",
+    category: "EDUCATION TECHNOLOGY / PRODUCT ENGINEERING",
+    filterKey: "edtech",
+    layoutVariant: "flagship",
+    statusLabel: "LIVE PRODUCTION // EDTECH",
     description:
-      "Core software engineering learning platform covering 11+ foundational subjects with structured chapters, knowledge checks, topic exams, and verifiable achievement badges.",
+      "A software engineering learning platform designed to help developers strengthen their fundamentals through structured technical content, knowledge checks, assessments, and achievement badges.",
+    highlights: [
+      "13 independent software engineering topics across 3 mastery rings",
+      "93 lesson parts, 517 assessment questions & 493 cited technical sources",
+      "Structured chapter progression (evolving into an 11-subject, 33-level map)",
+      "75% passing threshold exams with scannable public badge verification",
+      "Instant guest exploration alongside Firebase Google authentication",
+    ],
     technologies: [
-      { name: "Next.js 16", icon: <SiNextdotjs /> },
-      { name: "React 19", icon: <FaReact /> },
-      { name: "Firebase", icon: <SiFirebase /> },
+      { name: "Next.js", icon: <SiNextdotjs />, role: "App Router & SSR" },
+      { name: "React 19", icon: <FaReact />, role: "Interactive Orbit & UI" },
+      { name: "TypeScript", icon: <SiTypescript />, role: "Typed Content Graph" },
+      { name: "Firebase", icon: <SiFirebase />, role: "Guest/OAuth & Firestore" },
+    ],
+    visuals: [
+      {
+        src: "/projects/xlernz-live.png",
+        alt: "Xlernz platform hero interface showing the three-ring OrbitMap curriculum visualization across 13 topics",
+        caption: "LIVE PLATFORM // THREE-RING ORBITMAP & CORE MASTERY HERO",
+        cropBottom: false,
+        frameTheme: "dark",
+      },
+      {
+        src: "/projects/xlernz-topic.png",
+        alt: "Xlernz curriculum lanes showing Beginner, Intermediate, and Advanced software engineering tracks",
+        caption: "CURRICULUM LANES // BEGINNER, INTERMEDIATE & ADVANCED RINGS",
+        cropBottom: false,
+        frameTheme: "dark",
+      },
+    ],
+    architecture: [
+      {
+        layer: "01 // PRESENTATION & ORBIT ENGINE",
+        detail:
+          "Next.js 16 (App Router) and React 19 UI featuring a counter-rotating SVG OrbitMap visualizing foundation, core, and advanced engineering rings.",
+      },
+      {
+        layer: "02 // CURRICULUM PIPELINE",
+        detail:
+          "Typed static build pipeline indexing Markdown modules, 93 structured study parts, cited primary references (marked), and multi-part topic exams.",
+      },
+      {
+        layer: "03 // AUTH & PERSISTENCE",
+        detail:
+          "Firebase Authentication supporting frictionless anonymous guest sessions and Google sign-in synced against Firestore mastery state.",
+      },
+      {
+        layer: "04 // VERIFICATION LAYER",
+        detail:
+          "Public credential endpoints with QR code verification (qrcode) enabling verifiable achievement badges and LinkedIn-ready mastery proofs.",
+      },
+    ],
+    problemStatement:
+      "Engineers frequently adopt frameworks before mastering how CPUs, memory, OS processes, networking, browsers, and databases operate underneath. Existing resources are scattered across disconnected blog posts without structured checkpoints or verifiable assessments.",
+    solution:
+      "Engineered Xlernz as an opinionated core CS & software engineering academy combining citation-backed lessons, inline knowledge checks, 75%-threshold exams, frictionless guest mode, and public badge verification.",
+    challenges: [
+      {
+        title: "Zero-Friction Guest-to-Account Upgrades",
+        detail:
+          "Designed onboarding around immediate guest learning via Firebase without gated sign-up walls, while persisting topic check progress into verified user profiles.",
+      },
+      {
+        title: "Mapping Progressive Curricula Visually",
+        detail:
+          "Built the interactive OrbitMap SVG geometry in pure React so inner, middle, and outer mastery rings counter-rotate cleanly while keeping node glyphs upright.",
+      },
+      {
+        title: "Scaling Content Structure Without Fragility",
+        detail:
+          "Maintained strict ordering metadata and cited-source accounting across 13 production topics while refactoring deeper multi-level subject chapters in TypeScript.",
+      },
     ],
     visibility: "private",
-    deployed: false,
-    featured: true,
-  },
-  {
-    id: "zippmail",
-    chapter: "CH. 07",
-    jpChapter: "第07話",
-    name: "ZippMail",
-    category: "web",
-    previewType: "mail",
-    description:
-      "Bulk email management dashboard powered by Gmail API and Google OAuth 2.0 with cursor-based pagination, smart filters, and fast bulk cleanup actions.",
-    technologies: [
-      { name: "React 19", icon: <FaReact /> },
-      { name: "FastAPI", icon: <SiFastapi /> },
-      { name: "PostgreSQL", icon: <SiPostgresql /> },
-      { name: "Tailwind", icon: <SiTailwindcss /> },
-    ],
-    visibility: "private",
-    deployed: false,
+    sourceRepoNote: "Private Repository",
+    deployed: true,
+    liveUrl: "https://xlernz.vercel.app",
   },
   {
     id: "gamehub",
-    chapter: "CH. 08",
-    jpChapter: "第08話",
-    name: "GameHub",
-    category: "games",
-    previewType: "arcade",
+    slug: "gamehub",
+    aliasIds: [],
+    number: "02",
+    chapter: "ACT 02",
+    jpLabel: "第02話 // リアルタイム対戦",
+    shortName: "GameHub",
+    name: "GameHub — Multiplayer Gaming Platform.",
+    category: "REAL-TIME SYSTEMS / MULTIPLAYER GAMING",
+    filterKey: "realtime",
+    layoutVariant: "contrasting",
+    statusLabel: "MONOREPO // SOCKET ENGINE",
     description:
-      "Mobile-first multiplayer browser arcade monorepo with a dynamic game theming engine, room-based social deduction games, and a shared client/server domain package.",
+      "A real-time multiplayer gaming platform where players can join rooms, interact through live game sessions, and experience multiple games through a unified interface.",
+    highlights: [
+      "Real-time WebSocket rooms powered by Socket.IO 4 & Express",
+      "4 multiplayer games: Who Am I?, Mafia, Bingo 5x5 & Rock Paper Scissors",
+      "Shared @whoami/shared TypeScript contract & pure RPS state rules",
+      "Dynamic per-game theming shifting UI palettes (data-game-theme)",
+      "Advisory-locked PostgreSQL concurrency & Playwright E2E test suite",
+    ],
     technologies: [
-      { name: "Next.js", icon: <SiNextdotjs /> },
-      { name: "TypeScript", icon: <SiTypescript /> },
-      { name: "Socket.IO", icon: <TbBrandSocketIo /> },
-      { name: "Playwright", icon: <MdVideogameAsset /> },
+      { name: "Next.js", icon: <SiNextdotjs />, role: "Portal & Room UI" },
+      { name: "React", icon: <FaReact />, role: "Game Stage Views" },
+      { name: "TypeScript", icon: <SiTypescript />, role: "Shared Domain Model" },
+      { name: "Node.js", icon: <FaNodeJs />, role: "Authoritative Server" },
+      { name: "Socket.IO", icon: <TbBrandSocketIo />, role: "Low-Latency Rooms" },
+      { name: "PostgreSQL", icon: <SiPostgresql />, role: "Advisory Locks & DB" },
+      { name: "Prisma", icon: <SiPrisma />, role: "Typed Schema Layer" },
+    ],
+    visuals: [
+      {
+        src: "/projects/gamehub-stage.png",
+        alt: "GameHub Mafia room creation stage featuring charcoal and crimson theming, Night/Day/Vote phases, and customizable role counts",
+        caption: "MAFIA STAGE // CUSTOM ROLE ENGINE & REAL-TIME ROOM LOBBY",
+        cropBottom: false,
+        frameTheme: "dark",
+      },
+      {
+        src: "/projects/gamehub-lobby.png",
+        alt: "GameHub Neo-Arcade portal displaying Who Am I, Bingo 5x5, Mafia, and Rock Paper Scissors rooms",
+        caption: "ARCADE PORTAL // UNIFIED MULTI-GAME ROOM LAUNCHER",
+        cropBottom: false,
+        frameTheme: "light",
+      },
+    ],
+    architecture: [
+      {
+        layer: "01 // MULTI-THEME CLIENT PORTAL",
+        detail:
+          "Next.js 14 & Tailwind CSS client driven by GameThemeContext to morph surface tokens, ambient glows, and interactive mechanics across four distinct games.",
+      },
+      {
+        layer: "02 // SHARED DOMAIN MONOREPO",
+        detail:
+          "Pure @whoami/shared workspace validating Zod schemas, bracket tournament matchups, and secret character derangements identically on client and server.",
+      },
+      {
+        layer: "03 // DUAL STATE & CONCURRENCY",
+        detail:
+          "Who Am I? runs inside PostgreSQL + Prisma 5 protected by pg_advisory_xact_lock per room; Bingo, Mafia, and RPS execute in-memory RoomManagers with session reconnection tokens.",
+      },
+      {
+        layer: "04 // VERIFICATION PIPELINE",
+        detail:
+          "Automated Vitest concurrency race tests (double-click guesses, simultaneous joins) alongside Playwright end-to-end multiplayer workflows.",
+      },
+    ],
+    problemStatement:
+      "Multiplayer social deduction games break quickly when simultaneous joins exceed room capacity, secret role assignments leak in shared socket broadcasts, or transient disconnects kick active players mid-round.",
+    solution:
+      "Architected an authoritative Express + Socket.IO server backed by per-room PostgreSQL advisory locks, secret-filtering presenter projections, and session-token reconnection across a shared TypeScript monorepo.",
+    challenges: [
+      {
+        title: "Eliminating Room Mutation Race Conditions",
+        detail:
+          "Wrapped read-decide-write room transitions in PostgreSQL pg_advisory_xact_lock transactions, preventing overfilled rooms and duplicate phase triggers without nested lock deadlocks.",
+      },
+      {
+        title: "Zero-Leakage Socket Presenters",
+        detail:
+          "Separated internal DB state from socket emissions via pure presenter functions that strip a player's own assigned secret character and hidden Mafia identities per recipient.",
+      },
+      {
+        title: "Server-Authoritative Deadline Reconciliation",
+        detail:
+          "Coupled persisted phase deadlines with in-process RoomTimers and periodic reconcileActiveRooms sweeps so abandoned or restarted timers resolve cleanly.",
+      },
     ],
     visibility: "private",
+    sourceRepoNote: "Private Repository",
     deployed: false,
   },
   {
-    id: "myusiq",
-    chapter: "CH. 09",
-    jpChapter: "第09話",
-    name: "MyUsiq",
-    category: "mobile",
-    previewType: "music",
+    id: "gitquest",
+    slug: "gitquest",
+    aliasIds: [],
+    number: "03",
+    chapter: "ACT 03",
+    jpLabel: "第03話 // 実践コマンド演習",
+    shortName: "GitQuest",
+    name: "GitQuest — Learn Git Through Real Practice.",
+    category: "DEVELOPER EDUCATION / SANDBOX ENGINEERING",
+    filterKey: "edtech",
+    layoutVariant: "medium",
+    statusLabel: "SANDBOX // FULL-STACK LAB",
     description:
-      "Privacy-focused Android music-player foundation built with Jetpack Compose and Material 3, featuring on-device audio capability analysis for codecs, spatializer, and output routes.",
+      "An interactive Git learning platform combining guided lessons, interactive challenges, practical exams, live repository visualization, and sandboxed command execution.",
+    highlights: [
+      "17 progressive levels spanning 64 lessons, 64 challenges & 3 practical exams",
+      "Interactive practice terminal with command allowlist, Tab completion & history",
+      "Custom SVG DAG commit visualizer with working-tree/index/HEAD strip",
+      "34 server-evaluated milestone badges & checkpoint progression in PostgreSQL",
+      "Containerized Next.js 16 + Express 5 + Prisma 6 + Docker Compose stack",
+    ],
     technologies: [
-      { name: "Kotlin", icon: <SiKotlin /> },
-      { name: "Compose M3", icon: <FaAndroid /> },
-      { name: "Media APIs", icon: <MdMusicNote /> },
+      { name: "Next.js", icon: <SiNextdotjs />, role: "Interactive Lab UI" },
+      { name: "TypeScript", icon: <SiTypescript />, role: "DAG Layout & State" },
+      { name: "PostgreSQL", icon: <SiPostgresql />, role: "Repository & Badges" },
+      { name: "Prisma", icon: <SiPrisma />, role: "Curriculum Schema" },
+      { name: "Express", icon: <SiExpress />, role: "Practice Validator API" },
+      { name: "Docker", icon: <FaDocker />, role: "Multi-Service Stack" },
+    ],
+    visuals: [
+      {
+        src: "/projects/gitquest-ui.png",
+        alt: "GitQuest dark-mode learning interface showing level stats and interactive git commit practice terminal",
+        caption: "PRACTICE TERMINAL // GUIDED GIT SEQUENCE & CURRICULUM OVERVIEW",
+        cropBottom: true,
+        frameTheme: "dark",
+      },
+    ],
+    architecture: [
+      {
+        layer: "01 // VISUAL LABORATORY UI",
+        detail:
+          "Next.js 16 + React 19 + Tailwind CSS v4 frontend orchestrating GitTerminal, GraphSvg DAG rendering, ThreeStageVisualizer, and accessible CommitList alternatives.",
+      },
+      {
+        layer: "02 // ALLOWLISTED PRACTICE ENGINE",
+        detail:
+          "Express 5 backend evaluating fixed command curricula and validating resulting branch refs, staging state, and commit graphs without executing untrusted OS processes.",
+      },
+      {
+        layer: "03 // PERSISTENCE & TELEMETRY",
+        detail:
+          "PostgreSQL 16 + Prisma 6 tracking per-challenge repository snapshots, practical exam grading, and 34 unlockable badges paired with Firebase identity.",
+      },
+      {
+        layer: "04 // CONTAINER ORCHESTRATION",
+        detail:
+          "Docker Compose workflow binding the Next.js frontend proxy, Express backend API, and relational database for deterministic local deployment.",
+      },
+    ],
+    problemStatement:
+      "Developers struggle to visualize how git reset, rebase, cherry-pick, and branch pointers mutate a commit DAG, while spinning up arbitrary server shells for learners introduces severe RCE and infrastructure overhead.",
+    solution:
+      "Built GitQuest around an allowlisted guided practice terminal wired to PostgreSQL state validation and a real-time SVG commit graph diffing previous and current repository states.",
+    challenges: [
+      {
+        title: "Safe Command Execution Architecture",
+        detail:
+          "Designed deterministic allowlist validation inside Express + PostgreSQL instead of spawning unrestricted shell processes, preserving responsive feedback safely.",
+      },
+      {
+        title: "Live Commit Graph Diff Highlighting",
+        detail:
+          "Built graph-layout.ts to compute multi-branch DAG coordinates and highlight newly introduced commit rings comparing previousGitState to current gitState.",
+      },
+      {
+        title: "Terminal Ergonomics & Accessibility",
+        detail:
+          "Engineered isolated scroll locking inside GitTerminal (avoiding page jumps), Tab command completion, command explanations, and a semantic CommitList fallback view.",
+      },
     ],
     visibility: "private",
+    sourceRepoNote: "Private Repository",
     deployed: false,
   },
   {
-    id: "whoismafia",
-    chapter: "CH. 10",
-    jpChapter: "第10話",
-    name: "WhoIsMafia",
-    category: "mobile",
-    previewType: "arcade",
+    id: "devlab",
+    slug: "devlab",
+    aliasIds: ["devdesk"],
+    number: "04",
+    chapter: "ACT 04",
+    jpLabel: "第04話 // 開発者作業台",
+    shortName: "DevLab",
+    name: "DevLab — Local-First API & Developer Workbench.",
+    category: "DEVELOPER TOOLING / API ENGINEERING",
+    filterKey: "devtools",
+    layoutVariant: "wide",
+    statusLabel: "OPEN SOURCE // SONALSAI/DEVDESK",
     description:
-      "Offline pass-and-play Android social deduction game for 4–20 players with private role reveals, guided night actions, voting, game history, and replay.",
-    technologies: [
-      { name: "Kotlin", icon: <SiKotlin /> },
-      { name: "Compose M3", icon: <FaAndroid /> },
-      { name: "Room / Hilt", icon: <MdVideogameAsset /> },
+      "A browser-based developer workbench combining API testing, WebSocket/SSE clients, GraphQL exploration, local mock servers, OpenAPI spec import, assertions, and workspace utilities.",
+    highlights: [
+      "REST, GraphQL __schema explorer, WebSocket & SSE streaming clients",
+      "Simulated Local Mock Server with parameterized routes & delay profiles",
+      "Zero-eval declarative JSONPath assertions (8 checks) & batch runner",
+      "OpenAPI 3.0/3.1 (JSON/YAML), Postman v2.1 & HAR 1.2 import/export",
+      "IndexedDB resilience, SHA-256 backup check, 7-locale i18n & ⌘K palette",
     ],
-    visibility: "private",
-    deployed: false,
-  },
-  {
-    id: "yourtorch",
-    chapter: "CH. 11",
-    jpChapter: "第11話",
-    name: "YourTorch",
-    category: "mobile",
-    previewType: "terminal",
-    description:
-      "Playful task-driven Android flashlight app engineered with lifecycle-safe torch shutdown, accessibility fallbacks, and foreground-only interaction guards.",
     technologies: [
-      { name: "Kotlin", icon: <SiKotlin /> },
-      { name: "Jetpack Compose", icon: <FaAndroid /> },
+      { name: "React 19", icon: <FaReact />, role: "Workbench & 15 Tools" },
+      { name: "TypeScript", icon: <SiTypescript />, role: "Strict Services & AST" },
+      { name: "Vite 8", icon: <SiVite />, role: "Zero-Backend Bundle" },
+      { name: "Vitest", icon: <SiVitest />, role: "57 Unit & Interop Specs" },
+      { name: "OpenAPI / JSON", icon: <SiJson />, role: "Spec & HAR Interop" },
     ],
-    visibility: "private",
-    deployed: false,
-  },
-  {
-    id: "eaznote",
-    chapter: "CH. 12",
-    jpChapter: "第12話",
-    name: "EazNote",
-    category: "web",
-    previewType: "grid",
-    description:
-      "Progressive Web App (PWA) for taking, organizing, and locking notes offline with password-protected entries, favorites, and responsive multi-device layout.",
-    technologies: [
-      { name: "React", icon: <FaReact /> },
-      { name: "Vite", icon: <SiVite /> },
-      { name: "PWA", icon: <TbRocket /> },
+    visuals: [
+      {
+        src: "/projects/devlab-api.png",
+        alt: "DevLab (DevDesk) dark mode API Client interface displaying GET request builder, environment selector, query parameter toggles, and shortcuts",
+        caption: "API WORKBENCH // DARK MODE CLIENT, ENVIRONMENTS & COMMAND PALETTE",
+        cropBottom: false,
+        frameTheme: "dark",
+      },
+    ],
+    architecture: [
+      {
+        layer: "01 // COMMAND-DRIVEN UI SHELL",
+        detail:
+          "React 19 + Vite 8 cockpit orchestrated via WorkspaceContext, keyboard-first Command Palette (⌘K), lazy tool registry, and native Intl 7-locale i18n.",
+      },
+      {
+        layer: "02 // MULTI-PROTOCOL ENGINE",
+        detail:
+          "Modular services isolating REST fetch execution, GraphQL query building via live __schema introspection, 500-frame capped WebSockets, and SSE listeners.",
+      },
+      {
+        layer: "03 // ASSERTIONS & MOCKING",
+        detail:
+          "Deterministic recursive JSONPath assertion evaluator, request chaining, batch runner with P95 latency metrics, and an honest in-browser parameterized mock router.",
+      },
+      {
+        layer: "04 // ZERO-TELEMETRY PERSISTENCE",
+        detail:
+          "Versioned LocalStorage migrations (v1–v5) backed by IndexedDB emergency storage, Storage Quota Sentinel monitoring, and SHA-256 export checksums.",
+      },
+    ],
+    problemStatement:
+      "Traditional desktop API workbenches increasingly demand forced cloud accounts, remote workspace telemetry, and heavy Electron memory footprints just to test endpoints, mock APIs, or convert Postman and HAR traces.",
+    solution:
+      "Built DevLab (published in source as DevDesk) as a privacy-first browser developer cockpit keeping 100% of environments, tokens, assertions, and mock routes inside the user's own runtime.",
+    challenges: [
+      {
+        title: "Zero-eval Declarative Assertion Parser",
+        detail:
+          "Engineered recursive AST property traversal for nested JSONPath expressions and Postman dynamic macros without eval() or new Function().",
+      },
+      {
+        title: "Storage Resilience Against Quota Overflow",
+        detail:
+          "Built LRU request history pruning, IndexedDB overflow fallback (DevDeskEnterpriseDB), and token masking (Bearer/Authorization) in saved logs and backups.",
+      },
+      {
+        title: "Honest Browser Mock Simulation",
+        detail:
+          "Designed parameterized route matching (/api/v1/users/:id), multi-status scenario toggling, and artificial latency cleanly inside browser boundaries.",
+      },
     ],
     visibility: "public",
+    sourceRepoNote: "Source repository: sonalsai/DevDesk",
     deployed: true,
-    githubUrl: "https://github.com/sonalsai/EazNote",
-    liveUrl: "https://eaz-note.vercel.app/",
+    githubUrl: "https://github.com/sonalsai/DevDesk",
+    liveUrl: "https://devdesk.sonalsai.site",
   },
   {
-    id: "ctf-brainrot",
-    chapter: "CH. 13",
-    jpChapter: "第13話",
-    name: "CTF: Brainrot Edition",
-    category: "games",
-    previewType: "terminal",
+    id: "swiftdrop",
+    slug: "swiftdrop",
+    aliasIds: ["swiftdrop-web"],
+    number: "05",
+    chapter: "ACT 05",
+    jpLabel: "第05話 // 直接転送通信",
+    shortName: "SwiftDrop",
+    name: "SwiftDrop — Direct P2P Browser File Transfer.",
+    category: "PEER-TO-PEER / REAL-TIME WEB",
+    filterKey: "realtime",
+    layoutVariant: "horizontal",
+    statusLabel: "LIVE PRODUCTION // WEBRTC P2P",
     description:
-      "Meme-themed capture-the-flag web puzzle game with seven progressive levels, source-inspection clues, hidden metadata, and SHA-256 token level unlocking.",
+      "A browser-based peer-to-peer file sharing application engineered for direct device-to-device transfers using WebRTC data channels and WebSocket signaling.",
+    highlights: [
+      "Direct browser-to-browser transfer over WebRTC SCTP binary data channels",
+      "16 KB ArrayBuffer chunk streaming via FileReader API with live progress",
+      "Lightweight Node.js ws WebSocket server strictly for 6-digit room signaling",
+      "Zero cloud file storage — explicit accept/reject consent before byte flow",
+    ],
     technologies: [
-      { name: "React", icon: <FaReact /> },
-      { name: "Vite", icon: <SiVite /> },
-      { name: "Framer Motion", icon: <SiFramer /> },
+      { name: "React 19", icon: <FaReact />, role: "Transfer & History UI" },
+      { name: "Node.js", icon: <FaNodeJs />, role: "Signaling Runtime" },
+      { name: "WebRTC", icon: <SiWebrtc />, role: "SCTP DataChannel P2P" },
+      { name: "WebSocket", icon: <TbBrandSocketIo />, role: "SDP / ICE Signaling" },
+      { name: "MUI v7", icon: <SiMui />, role: "Responsive Components" },
+    ],
+    visuals: [
+      {
+        src: "/projects/swiftdrop-live.png",
+        alt: "SwiftDrop live P2P file sharing application showing drag-and-drop sender zone and 6-digit connection code receiver card",
+        caption: "LIVE P2P DROPZONE // SENDER QUEUE & 6-DIGIT RECEIVER PAIRING",
+        cropBottom: false,
+        frameTheme: "light",
+      },
+    ],
+    architecture: [
+      {
+        layer: "01 // SENDER & RECEIVER UI",
+        detail:
+          "React 19 + Vite 7 + React Router v7 + Material UI v7 interface managing file dropzones, 6-digit room pairing modals, and local session history.",
+      },
+      {
+        layer: "02 // WEBRTC PEER ENGINE",
+        detail:
+          "Custom useWebRTC hook orchestrating RTCPeerConnection creation, STUN NAT traversal, offer/answer SDP exchange, and binary ArrayBuffer DataChannels.",
+      },
+      {
+        layer: "03 // WS SIGNALING SERVER",
+        detail:
+          "Decoupled Node.js HTTP + ws 8.18 server structured with pino logging that coordinates room discovery and ICE relay without touching file bytes.",
+      },
+      {
+        layer: "04 // CHUNKED TRANSFER FLOW",
+        detail:
+          "Negotiates file-offer metadata first; once the peer emits file-accept, streams 16 KB slices sequentially and reassembles client Blobs on completion.",
+      },
+    ],
+    problemStatement:
+      "Moving files directly between laptops or mobile devices often forces uploading private files to intermediaries with size limits, expiring links, and unnecessary latency.",
+    solution:
+      "Engineered SwiftDrop around ephemeral 6-character rooms where a minimal WebSocket signaling relay establishes direct encrypted browser-to-browser WebRTC DataChannels.",
+    challenges: [
+      {
+        title: "Handling Out-of-Order ICE Candidates",
+        detail:
+          "Built an explicit iceCandidateQueue inside useWebRTC so trickled network candidates arriving prior to setRemoteDescription buffer safely and flush immediately once ready.",
+      },
+      {
+        title: "Consent-Gated Binary Streaming",
+        detail:
+          "Decoupled offer metadata from byte streaming using explicit file-offer and file-accept signaling messages before allocating chunked FileReader loops.",
+      },
+      {
+        title: "Reliable Chunk Reassembly Without Server Buffer",
+        detail:
+          "Standardized fixed 16 KB binary chunks over reliable ordered SCTP channels, tracking exact receivedSize bytes against declared file metadata.",
+      },
     ],
     visibility: "public",
-    deployed: false,
-    githubUrl: "https://github.com/sonalsai/CTF-Brainrot-Edition",
-  },
-  {
-    id: "guess-the-number",
-    chapter: "CH. 14",
-    jpChapter: "第14話",
-    name: "Guess the Number",
-    category: "games",
-    previewType: "arcade",
-    description:
-      "Interactive number guessing game with real-time scoring and instant server feedback backed by React and Express.",
-    technologies: [
-      { name: "React", icon: <FaReact /> },
-      { name: "Node.js", icon: <FaNodeJs /> },
-      { name: "Postman", icon: <SiPostman /> },
-    ],
-    visibility: "public",
+    sourceRepoNote: "Source repository: sonalsai/SwiftDrop-Web",
     deployed: true,
-    githubUrl: "https://github.com/sonalsai/guessTheNumber",
-    liveUrl: "https://guess-the-magic-number.vercel.app/",
-  },
-  {
-    id: "weather-app",
-    chapter: "CH. 15",
-    jpChapter: "第15話",
-    name: "Weather App",
-    category: "web",
-    previewType: "grid",
-    description:
-      "Clean, responsive weather lookup application with real-time city search, atmospheric pressure, temperature, and mobile-first layout.",
-    technologies: [
-      { name: "React", icon: <FaReact /> },
-      { name: "Vite", icon: <SiVite /> },
-    ],
-    visibility: "public",
-    deployed: true,
-    githubUrl: "https://github.com/sonalsai/weather-app",
-    liveUrl: "https://check-weather-saisonal.vercel.app/",
+    githubUrl: "https://github.com/sonalsai/SwiftDrop-Web",
+    liveUrl: "https://swift-drop-web.vercel.app",
   },
 ];
 
 // ========== PERSONAL STORY ARCS & DOSSIER DATA (NO COMPANY PROJECT DETAILS) ==========
-export const dossierStats = [
-  {
-    id: "projects",
-    value: 15,
-    decimals: 0,
-    suffix: "+",
-    label: "Personal Projects",
-    jp: "個人開発",
-  },
-  {
-    id: "commits",
-    value: 400,
-    decimals: 0,
-    suffix: "+",
-    label: "Production Commits (8 Mo)",
-    jp: "本番実装",
-  },
-  {
-    id: "locales",
-    value: 10,
-    decimals: 0,
-    suffix: "",
-    label: "Localized Languages",
-    jp: "多言語対応",
-  },
-  {
-    id: "cgpa",
-    value: 7.8,
-    decimals: 1,
-    suffix: "",
-    label: "Diploma CS CGPA",
-    jp: "工学成績",
-  },
-];
-
 export const dossierEntries = [
   {
     code: "01",
     label: "EXPERIENCE",
     jp: "経歴",
-    value: "June 2024 – Present · Software Engineer, Full Stack (AOT Technologies · Trivandrum)",
+    period: "JUNE 2024 – PRESENT",
+    highlight: "Software Engineer — Full Stack",
+    meta: "AOT Technologies · Trivandrum, Kerala",
   },
   {
     code: "02",
     label: "LOCATION",
     jp: "拠点",
-    value: "Thrissur / Trivandrum, Kerala, India",
+    period: "KERALA, INDIA",
+    highlight: "Thrissur / Trivandrum",
+    meta: "IST (UTC+05:30) · Remote & Hybrid Ready",
   },
   {
     code: "03",
     label: "PROJECTS",
     jp: "制作実績",
-    value: "15+ Personal Builds (DevDesk, SwiftDrop Web, Xlernz, GitQuest, FlashX, MyUsiq)",
+    period: "WEB · AI · ANDROID",
+    highlight: "15+ Personal Builds",
+    projects: [
+      { id: "devdesk", name: "DevDesk" },
+      { id: "swiftdrop-web", name: "SwiftDrop Web" },
+      { id: "xlernz", name: "Xlernz" },
+      { id: "gitquest", name: "GitQuest" },
+      { id: "mangamojo", name: "MangaMojo" },
+      { id: "myusiq", name: "MyUsiq" },
+    ],
   },
   {
     code: "04",
     label: "EDUCATION",
     jp: "学歴",
-    value: "Diploma in Computer Engineering · MTI, Thrissur (2021 – 2024 · CGPA 7.8 / 10)",
+    period: "2021 – 2024",
+    badge: "CGPA 7.8 / 10",
+    highlight: "Diploma in Computer Engineering",
+    meta: "Maharaja’s Technological Institute (MTI), Thrissur",
   },
 ];
 
 export const storyActs = [
   {
     num: "01",
-    act: "ACT I",
-    title: "THE SPARK",
-    jp: "第一幕",
+    act: "ACT 01",
+    title: "THE ORIGIN",
+    jp: "第一幕 // 起点",
     period: "2021 – 2024",
-    place: "MTI, Thrissur",
+    phase: "FOUNDATION PHASE · MTI, THRISSUR",
     caption:
       "Completed my Diploma in Computer Engineering (7.8 CGPA), mastering Data Structures, Algorithms, core web technologies, and modular software design through hands-on coding.",
   },
   {
     num: "02",
-    act: "ACT II",
-    title: "PRODUCTION CRAFT",
-    jp: "第二幕",
-    period: "JUNE 2024 – PRESENT",
-    place: "AOT Technologies",
+    act: "ACT 02",
+    title: "THE AWAKENING",
+    jp: "第二幕 // 覚醒",
+    period: "2024 – PRESENT",
+    phase: "PRODUCTION CRAFT · AOT TECHNOLOGIES",
     caption:
-      "Delivered high-velocity production engineering (~400 commits across 8 months), sharpening React 19, TypeScript, Python/Flask APIs, PostgreSQL RLS, RBAC security, NATS/Celery async pipelines, and DevSecOps.",
+      "Delivered high-velocity production engineering spanning React 19, TypeScript, Python/Flask APIs, PostgreSQL RLS, RBAC security, async pipelines, and DevSecOps.",
   },
   {
     num: "03",
-    act: "ACT III",
-    title: "INDIE BUILDER LAB",
-    jp: "第三幕",
-    period: "SIDE QUESTS",
-    place: "15+ Personal Builds",
+    act: "ACT 03",
+    title: "THE EVOLUTION",
+    jp: "第三幕 // 進化",
+    period: "ONGOING",
+    phase: "INDIE BUILDER LAB · 15+ PERSONAL BUILDS",
     caption:
-      "Designing and shipping DevDesk, SwiftDrop Web, Xlernz, GitQuest, MangaMojo, and Kotlin/Jetpack Compose Android apps with an obsession for speed, usability, and craft.",
+      "Designing and shipping Xlernz, GameHub, GitQuest, DevLab, SwiftDrop, and Android apps with an obsession for speed, usability, and craft.",
   },
 ];
 
