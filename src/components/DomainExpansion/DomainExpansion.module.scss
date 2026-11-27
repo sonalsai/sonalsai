@@ -1,16 +1,21 @@
 @use "../../styles/variables" as *;
-@use "../../styles/mixins" as *;
+
+@property --domain-portal-radius {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
 
 @keyframes emberRise {
   0% {
-    transform: translateY(30px) scale(0.6);
+    transform: translate3d(0, 24px, 0) rotate(45deg) scale(0.55);
     opacity: 0;
   }
-  20% {
-    opacity: 0.9;
+  25% {
+    opacity: 0.72;
   }
   100% {
-    transform: translateY(-220px) scale(1.25);
+    transform: translate3d(0, -180px, 0) rotate(45deg) scale(1.05);
     opacity: 0;
   }
 }
@@ -18,55 +23,64 @@
 @keyframes auraPulse {
   0%,
   100% {
-    transform: translate(-50%, -50%) scale(0.95);
-    opacity: 0.72;
+    transform: scale(0.95);
+    opacity: 0.65;
   }
   50% {
-    transform: translate(-50%, -50%) scale(1.08);
-    opacity: 1;
+    transform: scale(1.08);
+    opacity: 0.92;
   }
 }
 
-@keyframes slashSweep {
-  0% {
-    transform: translate(-50%, -50%) rotate(-18deg) scaleX(0);
-    opacity: 1;
-  }
-  65% {
-    transform: translate(-50%, -50%) rotate(-18deg) scaleX(1.15);
-    opacity: 1;
-  }
+@keyframes ringBreathe {
+  0%,
   100% {
-    transform: translate(-50%, -50%) rotate(-18deg) scaleX(1.3);
-    opacity: 0;
+    transform: scale(0.985);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.025);
+    opacity: 0.68;
   }
 }
 
 .overlay {
   position: fixed;
   inset: 0;
+  width: 100vw;
+  max-width: 100%;
+  height: 100vh;
+  height: 100dvh;
   z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   overflow: hidden;
   pointer-events: auto;
+}
 
-  &.exiting {
-    pointer-events: none;
-
-    // Aura + embers aren't on the curtain; fade them so they don't linger over the Hero.
-    // The aura's pulse keyframes own `opacity`, so fade it through `filter` instead.
-    .cursedAura {
-      filter: blur(22px) opacity(0);
-      transition: filter 0.25s ease;
-    }
-
-    .emberField {
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
+.reducedMotion {
+  .wheelFade,
+  .titleWord,
+  :global(.domain-title-part) {
+    opacity: 1;
+    transform: none;
   }
+}
+
+.portalReveal {
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(
+    circle at center,
+    transparent 0,
+    transparent var(--domain-portal-radius),
+    #000 calc(var(--domain-portal-radius) + 2px)
+  );
+  mask-image: radial-gradient(
+    circle at center,
+    transparent 0,
+    transparent var(--domain-portal-radius),
+    #000 calc(var(--domain-portal-radius) + 2px)
+  );
 }
 
 .curtain {
@@ -74,8 +88,6 @@
   inset: 0;
   z-index: 1;
   background: #06060a;
-  border-bottom: 6px solid $accent-crimson;
-  box-shadow: 0 8px 0 $manga-paper;
 }
 
 .speedField {
@@ -85,9 +97,9 @@
   pointer-events: none;
   background: repeating-conic-gradient(
     from 0deg at 50% 50%,
-    rgba(229, 30, 42, 0.18) 0deg 1.1deg,
+    rgba(229, 30, 42, 0.2) 0deg 1.1deg,
     transparent 1.1deg 6deg,
-    rgba(229, 30, 42, 0.1) 6deg 7deg,
+    rgba(229, 30, 42, 0.11) 6deg 7deg,
     transparent 7deg 14deg
   );
   mask-image: radial-gradient(circle at center, transparent 14%, #000 72%);
@@ -96,26 +108,33 @@
     transparent 14%,
     #000 72%
   );
+  opacity: 0;
+  will-change: transform, opacity;
 }
 
 .cursedAura {
-  position: absolute;
-  top: 46%;
-  left: 50%;
-  width: 460px;
-  height: 460px;
-  transform: translate(-50%, -50%);
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: clamp(320px, 50vw, 620px);
+  height: clamp(320px, 50vw, 620px);
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(229, 30, 42, 0.34) 0%,
-    rgba(139, 18, 38, 0.16) 44%,
+    rgba(229, 30, 42, 0.36) 0%,
+    rgba(139, 18, 38, 0.15) 46%,
     transparent 72%
   );
-  filter: blur(22px);
+  filter: blur(24px);
   z-index: 2;
   pointer-events: none;
-  animation: auraPulse 2.2s ease-in-out infinite;
+  opacity: 0;
+  animation: auraPulse 4s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.auraLive .cursedAura {
+  animation-play-state: running;
 }
 
 .emberField {
@@ -124,26 +143,32 @@
   z-index: 2;
   pointer-events: none;
   overflow: hidden;
+  opacity: 0;
 }
 
 .ember {
   position: absolute;
-  bottom: 18%;
-  border-radius: 1px;
-  transform: rotate(45deg);
+  bottom: 20%;
+  border-radius: 50%;
   animation-name: emberRise;
   animation-timing-function: ease-out;
   animation-iteration-count: infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
 }
 
-.emberCrimson {
+.emberLive .ember {
+  animation-play-state: running;
+}
+
+.emberBrightRed {
   background: $accent-crimson;
-  box-shadow: 0 0 10px $accent-crimson;
+  box-shadow: 0 0 8px rgba(229, 30, 42, 0.85);
 }
 
-.emberWhite {
-  background: $manga-paper;
-  box-shadow: 0 0 10px $manga-paper;
+.emberDeepRed {
+  background: rgba(205, 24, 38, 0.8);
+  box-shadow: 0 0 6px rgba(205, 24, 38, 0.6);
 }
 
 .impactFlash {
@@ -151,19 +176,13 @@
   inset: 0;
   z-index: 8;
   pointer-events: none;
-  background: rgba(243, 235, 221, 0.85);
-  mix-blend-mode: difference;
-}
-
-.dismantleSlash {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 150vw;
-  height: 6px;
-  background: linear-gradient(90deg, transparent, #F3EBDD, $accent-crimson, transparent);
-  box-shadow: 0 0 28px $accent-crimson, 0 0 10px #F3EBDD;
-  animation: slashSweep 0.16s ease-out forwards;
+  background: radial-gradient(
+    circle at center,
+    rgba(229, 30, 42, 0.55) 0%,
+    rgba(120, 10, 22, 0.24) 48%,
+    transparent 78%
+  );
+  opacity: 0;
 }
 
 .centerStage {
@@ -172,74 +191,226 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
-  padding: 20px;
-  gap: 10px;
+  width: 100%;
+  max-height: 100dvh;
+  padding: clamp(12px, 2dvh, 24px) 16px;
+  gap: clamp(6px, 1.1dvh, 12px);
 }
 
 .kanjiBadge {
   position: relative;
+  z-index: 4;
   font-family: $font-jp;
-  font-size: 0.9rem;
+  font-size: clamp(0.74rem, 1.3vw, 0.92rem);
   font-weight: 900;
   letter-spacing: 0.22em;
   color: $manga-paper;
   background: rgba(13, 13, 18, 0.94);
   border: 2px solid $accent-crimson;
-  padding: 6px 16px;
+  padding: 5px 15px;
   box-shadow: 4px 4px 0 $manga-paper;
 }
 
-.mudraStage {
+// Static centered layout stage holding separate transform containers
+.ritualStage {
   position: relative;
-  width: min(360px, 44vh, 78vw);
-  aspect-ratio: 898 / 908;
-  margin: 6px 0;
-  background: #fff;
-  border: 4px solid $ink-black;
-  outline: 3px solid $manga-paper;
-  box-shadow: 10px 10px 0 $accent-crimson, 0 0 48px rgba(229, 30, 42, 0.45);
+  width: min(50vw, 760px, 60dvh);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+
+  @media (max-width: 768px) {
+    width: min(80vw, 48dvh, 440px);
+  }
 }
 
-.artSvg {
+// 1. Independent Energy Transform Container
+.energyContainer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.outerEnergyRing {
+  position: absolute;
+  width: 96%;
+  height: 96%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(229, 30, 42, 0.45);
+  box-shadow:
+    0 0 26px rgba(229, 30, 42, 0.24),
+    inset 0 0 22px rgba(229, 30, 42, 0.14);
+  opacity: 0;
+  transform: scale(0.9);
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.ringLive .outerEnergyRing {
+  animation: ringBreathe 2.4s ease-in-out infinite;
+}
+
+.joinPulseRing {
+  position: absolute;
+  width: 82%;
+  height: 82%;
+  border-radius: 50%;
+  border: 2px solid rgba(229, 30, 42, 0.85);
+  box-shadow: 0 0 24px rgba(229, 30, 42, 0.6);
+  opacity: 0;
+  transform: scale(0.65);
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+// 2. Independent Wheel Transform Container
+.wheelContainer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.wheelScaleWrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.wheelFade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.wheelLayer {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  transform-origin: center center;
+  will-change: transform;
+  user-select: none;
 }
 
-// Mahoraga-style 45deg "click": 8-fold symmetric, so each loop lands on the same pose.
-.wheelSpin {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  animation: wheelClick 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+.hiddenSourceVideo {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  height: 2px;
+  opacity: 0.001;
+  pointer-events: none;
 }
 
-@keyframes wheelClick {
-  0% {
-    transform: rotate(0deg);
+// 3. Independent Hands Transform Container (inherits zero rotation/scale from wheelContainer)
+.handsContainer {
+  position: relative;
+  z-index: 3;
+  width: 85%;
+  aspect-ratio: 520 / 480;
+  margin-top: 17%;
+  pointer-events: none;
+}
+
+.handsImpactLayer {
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.handsCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  user-select: none;
+}
+
+.expandEnergyRing {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  z-index: 5;
+  width: min(76vmin, 760px);
+  height: min(76vmin, 760px);
+  border-radius: 50%;
+  border: 3px solid rgba(229, 30, 42, 0.88);
+  box-shadow:
+    0 0 42px rgba(229, 30, 42, 0.72),
+    inset 0 0 38px rgba(229, 30, 42, 0.35);
+  transform: scale(0.35);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.domainWash {
+  position: fixed;
+  inset: 0;
+  z-index: 7;
+  opacity: 0;
+  clip-path: circle(0% at 50% 50%);
+  background:
+    repeating-conic-gradient(
+      from 8deg at 50% 50%,
+      rgba(229, 30, 42, 0.2) 0deg 1deg,
+      transparent 1deg 8deg
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(165, 16, 32, 0.96),
+      rgba(16, 8, 12, 0.98) 56%,
+      #050508 100%
+    );
+  pointer-events: none;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(
+      rgba(243, 235, 221, 0.45) 0.8px,
+      transparent 1px
+    );
+    background-size: 8px 8px;
+    mask-image: radial-gradient(circle at center, #000 2%, transparent 75%);
+    opacity: 0.1;
   }
-  35%,
-  100% {
-    transform: rotate(45deg);
-  }
-}
 
-.artCredit {
-  position: absolute;
-  right: 6px;
-  bottom: 4px;
-  font-family: $font-mono;
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: $ink-black;
-  opacity: 0.7;
+  &::after {
+    background-image: repeating-linear-gradient(
+      128deg,
+      transparent 0 34px,
+      rgba(0, 0, 0, 0.75) 35px 38px,
+      transparent 39px 61px
+    );
+    opacity: 0.42;
+    mix-blend-mode: multiply;
+  }
 }
 
 .domainTitle {
   position: relative;
+  z-index: 4;
   font-family: $font-display;
-  font-size: clamp(2.6rem, 7.2vw, 5.2rem);
+  font-size: clamp(2.2rem, 6.2vw, 4.8rem);
   line-height: 0.94;
   letter-spacing: 0.05em;
   color: $manga-paper;
@@ -248,19 +419,28 @@
 
 .titleWord {
   display: inline-block;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+:global(.domain-title-part) {
+  opacity: 0;
 }
 
 .domainSub {
   position: relative;
+  z-index: 4;
   font-family: $font-mono;
-  font-size: clamp(0.72rem, 1.7vw, 0.94rem);
+  font-size: clamp(0.7rem, 1.5vw, 0.9rem);
   font-weight: 700;
   letter-spacing: 0.16em;
   color: $accent-crimson;
 }
 
 .slashBar {
-  width: 240px;
+  position: relative;
+  z-index: 4;
+  width: clamp(160px, 28vw, 240px);
   height: 4px;
   background: linear-gradient(90deg, $accent-crimson, $accent-crimson, $manga-paper);
   box-shadow: 0 0 18px rgba(229, 30, 42, 0.7);
@@ -270,7 +450,7 @@
   position: fixed;
   right: 24px;
   bottom: 24px;
-  z-index: 5;
+  z-index: 20;
   padding: 9px 16px;
   background: $night-surface;
   color: $manga-paper;
@@ -285,5 +465,37 @@
   &:hover {
     transform: translate(-2px, -2px);
     box-shadow: 6px 6px 0 $manga-paper;
+  }
+
+  @media (max-width: 700px) {
+    right: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 600px) {
+  .cursedAura {
+    width: 300px;
+    height: 300px;
+    filter: blur(16px);
+  }
+
+  .ember:nth-child(3n) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursedAura,
+  .outerEnergyRing,
+  .ember,
+  .speedField {
+    animation: none;
+    transition: none;
+  }
+
+  .portalReveal {
+    mask-image: none;
+    -webkit-mask-image: none;
   }
 }

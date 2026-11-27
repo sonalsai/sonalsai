@@ -14,6 +14,7 @@ import { scrollToSection } from "./utils/scrollToSection";
 import { useDocumentMeta } from "./hooks/useDocumentMeta";
 
 const AboutPage = lazy(() => import("./modules/AboutPage/AboutPage"));
+const DOMAIN_SESSION_KEY = "sonalsai-domain-intro-seen";
 
 const LandingPage = ({ showDomain, onDomainComplete, onReplayDomain }) => {
   const location = useLocation();
@@ -59,17 +60,33 @@ LandingPage.propTypes = {
 };
 
 function App() {
-  const [showDomain, setShowDomain] = useState(true);
+  const [showDomain, setShowDomain] = useState(() => {
+    try {
+      return sessionStorage.getItem(DOMAIN_SESSION_KEY) !== "true";
+    } catch {
+      return true;
+    }
+  });
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
   const handleDomainComplete = useCallback(() => {
+    try {
+      sessionStorage.setItem(DOMAIN_SESSION_KEY, "true");
+    } catch {
+      // Session storage can be unavailable in private or restricted contexts.
+    }
     setShowDomain(false);
   }, []);
 
   const handleReplayDomain = useCallback(() => {
+    try {
+      sessionStorage.removeItem(DOMAIN_SESSION_KEY);
+    } catch {
+      // Replay remains available for this mounted app even without session storage.
+    }
     window.scrollTo({ top: 0, behavior: "instant" });
     setShowDomain(true);
   }, []);
