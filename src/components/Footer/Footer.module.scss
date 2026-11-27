@@ -39,8 +39,8 @@
 
 .brandHeader {
   display: flex;
-  align-items: center;
-  gap: 14px;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .brandJp {

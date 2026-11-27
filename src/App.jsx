@@ -1,9 +1,8 @@
-import { useEffect, useState, useCallback, lazy, Suspense } from "react";
+import { useEffect, useState, useCallback } from "react";
 import PropTypes from "prop-types";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 import HeroSection from "./modules/HeroSection/HeroSection";
-import Navbar from "./modules/Navbar/Navbar";
 import Skills from "./modules/Skills/Skills";
 import Projects from "./modules/Projects/Projects";
 import AboutSection from "./modules/AboutSection/AboutSection";
@@ -13,7 +12,6 @@ import Footer from "./components/Footer/Footer";
 import { scrollToSection } from "./utils/scrollToSection";
 import { useDocumentMeta } from "./hooks/useDocumentMeta";
 
-const AboutPage = lazy(() => import("./modules/AboutPage/AboutPage"));
 const DOMAIN_SESSION_KEY = "sonalsai-domain-intro-seen";
 
 const LandingPage = ({ showDomain, onDomainComplete, onReplayDomain }) => {
@@ -39,9 +37,6 @@ const LandingPage = ({ showDomain, onDomainComplete, onReplayDomain }) => {
     <>
       {showDomain && <DomainExpansion onComplete={onDomainComplete} />}
       <MangaChapterSpine ready={!showDomain} />
-      <header role="banner">
-        <Navbar />
-      </header>
       <main role="main">
         <HeroSection heroReady={!showDomain} onReplayDomain={onReplayDomain} />
         <AboutSection />
@@ -107,9 +102,7 @@ function App() {
         <Route
           path="/about"
           element={
-            <Suspense fallback={null}>
-              <AboutPage />
-            </Suspense>
+            <Navigate to="/" state={{ scrollTo: "about" }} replace />
           }
         />
       </Routes>
