@@ -109,12 +109,14 @@ const HeroSection = ({ heroReady = true, onReplayDomain }) => {
         <motion.div
           className={styles.katanaReveal}
           variants={{
-            hidden: { opacity: 0, x: 46, y: -24, rotate: 43 },
-            shown: { opacity: 1, x: 0, y: 0, rotate: 32 },
+            hidden: { opacity: 0, x: 24, y: 24, rotate: 140 },
+            shown: { opacity: 1, x: 0, y: 0, rotate: 135 },
           }}
           transition={reduceMotion ? { duration: 0 } : T.katana}
         >
-          <motion.img src="/hero-katana.png" alt="" className={styles.katana} style={parallax.katana} />
+          <div className={styles.katanaFloat}>
+            <motion.img src="/hero-katana.png" alt="" className={styles.katana} style={parallax.katana} />
+          </div>
         </motion.div>
         <motion.div className={styles.portraitLayer} style={parallax.moon}>
           <div className={styles.moonGlow} />
