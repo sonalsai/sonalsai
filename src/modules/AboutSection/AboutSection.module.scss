@@ -6,8 +6,7 @@
   background: $night-bg;
   color: $manga-paper;
   padding: clamp(56px, 6vw, 84px) 0 clamp(56px, 6vw, 76px);
-  overflow-x: clip;
-  overflow-y: visible;
+  overflow: clip;
   scroll-margin-top: 0;
 }
 
@@ -106,17 +105,22 @@
   display: flex;
   align-items: flex-end;
   gap: 18px;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
+}
+
+.subHeadCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .subKicker {
   display: block;
   font-family: $font-mono;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.11em;
   color: $accent-crimson;
-  margin-bottom: 4px;
 }
 
 .subTitle {
@@ -127,9 +131,19 @@
   color: $manga-paper;
   white-space: nowrap;
 
-  @media (max-width: 540px) {
+  @media (max-width: 600px) {
     white-space: normal;
   }
+}
+
+.subSubtitle {
+  font-family: $font-mono;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(243, 235, 221, 0.68);
+  margin: 4px 0 0;
 }
 
 .headRule {
@@ -262,6 +276,14 @@
   }
 }
 
+.portraitTrack {
+  position: relative;
+  width: 100%;
+  height: 112%;
+  margin-top: -6%;
+  will-change: transform;
+}
+
 .portraitImg {
   display: block;
   width: 100%;
@@ -269,6 +291,28 @@
   object-fit: cover;
   object-position: center 45%;
   filter: url(#manga-ink) contrast(1.06);
+}
+
+.portraitManhwaSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  filter: contrast(1.06);
+
+  @media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+    display: none;
+  }
+}
+
+.headingWordMask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.2em;
+  margin: 0 -0.2em;
 }
 
 // Keep center face clear — subtle screentone vignette along outer frame perimeter only with margin for subtle parallax
@@ -321,6 +365,81 @@
   pointer-events: auto;
 }
 
+// Inline single-word hover swap: pre-rendered JP overlay matches English spacing cleanly
+.wordSwap {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+.wordEn {
+  display: inline-block;
+}
+
+.wordJp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  min-width: 100%;
+  text-align: center;
+  font-family: $font-jp;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-50%, -50%, 0);
+}
+
+.wordJpChip {
+  font-size: 0.88em;
+  padding: 0 5px;
+  background: $night-bg;
+  border-bottom: 1.5px solid $accent-crimson;
+  font-weight: 700;
+}
+
+.wordJpStamp {
+  font-size: 0.9em;
+  padding: 0 3px;
+  background: $accent-crimson;
+  color: $ink-black;
+  font-weight: 900;
+}
+
+.wordJpHero {
+  font-size: 0.72em;
+  font-weight: 900;
+  line-height: 0.95;
+  padding: 0 8px;
+  background: $night-bg;
+  color: $manga-paper;
+  text-shadow: 5px 5px 0 $accent-crimson;
+}
+
+.wordActive {
+  .wordEn {
+    opacity: 0;
+    color: transparent;
+    text-shadow: none;
+  }
+
+  .wordJp {
+    opacity: 1;
+  }
+}
+
+.introEditorial:has(.wordActive) .verticalJp {
+  color: $accent-crimson;
+  border-right-color: $manga-paper;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordJp {
+    transition: opacity 0.08s linear;
+    transform: translate3d(-50%, -50%, 0);
+  }
+}
+
 .introMetaBar {
   display: flex;
   justify-content: space-between;
@@ -348,6 +467,7 @@
   font-weight: 700;
   letter-spacing: 0.12em;
   color: $manga-paper;
+  transition: background 0.24s ease, border-color 0.24s ease;
 }
 
 .verticalJp {
@@ -363,6 +483,7 @@
   border-right: 2px solid $accent-crimson;
   padding-right: 6px;
   user-select: none;
+  transition: color 0.24s ease, border-color 0.24s ease;
 
   @media (max-width: 600px) {
     display: none;
@@ -381,10 +502,11 @@
 }
 
 .identityRow {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+  align-self: flex-start;
 }
 
 .identityStamp {
@@ -468,6 +590,7 @@
 }
 
 .narrativeMotto {
+  align-self: flex-start;
   margin-top: 4px;
   padding-left: 12px;
   border-left: 3px solid $accent-crimson;
@@ -938,11 +1061,16 @@
 
 .abilityGrid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
 
-  @media (max-width: 860px) {
+  @media (max-width: 960px) {
+    gap: 16px;
+  }
+
+  @media (max-width: 720px) {
     grid-template-columns: 1fr;
+    gap: 18px;
   }
 }
 
@@ -950,19 +1078,68 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 24px 22px 22px;
+  gap: 12px;
+  padding: 24px 24px 24px;
   background: $manga-paper;
   color: $ink-black;
-  border: 3px solid $ink-black;
-  box-shadow: 7px 7px 0 $ink-black;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.2s ease;
+  border: 2.5px solid $ink-black;
+  box-shadow: 6px 6px 0 rgba(243, 235, 221, 0.14);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease;
 
-  &:hover {
-    transform: translate(-3px, -3px);
-    box-shadow: 10px 10px 0 $accent-crimson;
+  @media (max-width: 960px) {
+    padding: 20px 18px;
+  }
+
+  @media (hover: hover) {
+    &:hover,
+    &:focus-within {
+      transform: translateY(-4px);
+      border-color: $accent-crimson;
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.35),
+        6px 6px 0 $accent-crimson;
+
+      .abilityNum {
+        text-shadow: 2px 2px 0 rgba(229, 30, 42, 0.26);
+      }
+
+      .abilityDiagramBox {
+        border-color: rgba(229, 30, 42, 0.65);
+      }
+
+      .svgAccentDraw {
+        stroke-dashoffset: 0;
+        stroke-width: 2.5;
+      }
+
+      .svgAccentRect {
+        stroke: $accent-crimson;
+        transform: scale(1.03);
+      }
+
+      .svgBaseStroke {
+        stroke: #222228;
+      }
+
+      .svgPulseNode {
+        transform: scale(1.22);
+      }
+
+      .abilityStack {
+        color: $ink-black;
+      }
+
+      .abilityTechSep {
+        color: $accent-crimson;
+      }
+
+      .abilitySpec {
+        color: rgba(16, 16, 16, 0.72);
+      }
+    }
   }
 }
 
@@ -975,75 +1152,151 @@
 
 .abilityNum {
   font-family: $font-display;
-  font-size: clamp(2.8rem, 5vw, 3.8rem);
+  font-size: clamp(2.8rem, 4.8vw, 3.7rem);
   line-height: 0.85;
   color: $ink-black;
-  text-shadow: 3px 3px 0 rgba(229, 30, 42, 0.3);
+  text-shadow: 2px 2px 0 rgba(16, 16, 16, 0.14);
+  transition: text-shadow 0.28s ease;
+
+  @media (max-width: 720px) {
+    font-size: clamp(2.2rem, 9vw, 2.75rem);
+  }
 }
 
 .abilityDiagramBox {
-  padding: 4px;
+  padding: 5px;
   border: 1.5px solid rgba(16, 16, 16, 0.22);
   background: #ffffff;
   color: $ink-black;
+  flex-shrink: 0;
+  transition: border-color 0.28s ease;
 }
 
 .abilitySvg {
   width: 72px;
   height: 44px;
   display: block;
+
+  @media (max-width: 720px) {
+    width: 62px;
+    height: 38px;
+  }
+}
+
+.svgBaseStroke {
+  transition: stroke 0.28s ease;
+}
+
+.svgAccentDraw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0.12;
+  transition:
+    stroke-dashoffset 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    stroke-width 0.28s ease;
+}
+
+.svgAccentRect {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    stroke 0.28s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.svgPulseNode {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .abilityMeta {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
   flex-wrap: wrap;
-  gap: 6px;
-  padding-bottom: 6px;
-  border-bottom: 2px solid rgba(16, 16, 16, 0.14);
+  gap: 4px 10px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid rgba(16, 16, 16, 0.14);
 }
 
 .abilityJp {
   font-family: $font-jp;
-  font-size: 0.74rem;
-  font-weight: 900;
+  font-size: 0.72rem;
+  font-weight: 800;
   color: $accent-crimson;
 }
 
 .abilitySpec {
   font-family: $font-mono;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: $ink-muted;
+  font-size: 0.59rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgba(16, 16, 16, 0.5);
+  overflow-wrap: anywhere;
+  transition: color 0.28s ease;
+}
+
+.abilityHeaderGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
 }
 
 .abilityTitle {
   font-family: $font-display;
-  font-size: clamp(1.5rem, 2.5vw, 1.85rem);
-  line-height: 1.02;
+  font-size: clamp(1.42rem, 2.35vw, 1.88rem);
+  line-height: 1.04;
   letter-spacing: 0.02em;
   color: $ink-black;
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .abilityStack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  margin: 0;
   font-family: $font-mono;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: $accent-crimson;
+  font-size: 0.69rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: rgba(16, 16, 16, 0.64);
+  transition: color 0.28s ease;
+}
+
+.abilityTechToken {
+  white-space: nowrap;
+}
+
+.abilityTechSep {
+  color: rgba(16, 16, 16, 0.36);
+  transition: color 0.28s ease;
 }
 
 .abilityList {
   list-style: square;
   padding-left: 18px;
+  padding-top: 12px;
   margin-top: 4px;
+  border-top: 1px solid rgba(16, 16, 16, 0.11);
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  font-size: 0.9rem;
-  line-height: 1.52;
+  gap: 10px;
+  font-size: 0.89rem;
+  line-height: 1.58;
   color: $ink-charcoal;
+}
+
+.abilityTerm {
+  font-weight: 700;
+  color: $ink-black;
+  text-decoration: underline;
+  text-decoration-color: rgba(229, 30, 42, 0.45);
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1.5px;
 }
 
 /* ========== SECTION 5 — THE STORY CONTINUES CLOSING PANEL ========== */
@@ -1162,9 +1415,23 @@
   .chipArrow,
   .timelineProgress,
   .abilityPanel,
+  .abilityNum,
+  .abilityDiagramBox,
+  .svgBaseStroke,
+  .svgAccentDraw,
+  .svgAccentRect,
+  .svgPulseNode,
+  .abilityStack,
+  .abilityTechSep,
+  .abilitySpec,
   .btnPrimary,
   .btnSecondary {
     transition: none;
     animation: none;
+  }
+
+  .abilityPanel:hover,
+  .abilityPanel:focus-within {
+    transform: none;
   }
 }

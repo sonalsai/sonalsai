@@ -6,13 +6,15 @@ import { scrollToSection } from "../../utils/scrollToSection";
 
 const CHAPTERS = [
   { id: "hero", code: "01", label: "Cover" },
-  { id: "about", code: "02", label: "Origin Story" },
-  { id: "skills", code: "03", label: "Skills & Arsenal" },
-  { id: "projects", code: "04", label: "Featured Chapters" },
+  { id: "about", code: "02", label: "About" },
+  { id: "disciplines", code: "03", label: "Disciplines" },
+  { id: "projects", code: "04", label: "Projects" },
+  { id: "experience", code: "05", label: "Experience" },
+  { id: "contact", code: "06", label: "Contact" },
 ];
 
 /**
- * Global manga reading progress bar, primary vertical CH.01-CH.04 chapter navigation,
+ * Global manga reading progress bar, vertical CH.01-CH.06 chapter navigation,
  * and shared SVG ink/displacement filters.
  */
 const MangaChapterSpine = ({ showSpine = true, ready = true }) => {
@@ -27,12 +29,12 @@ const MangaChapterSpine = ({ showSpine = true, ready = true }) => {
 
   useEffect(() => {
     const onScroll = () => {
-      const marker = window.scrollY + window.innerHeight * 0.36;
+      const triggerLine = window.innerHeight * 0.42;
       for (let i = CHAPTERS.length - 1; i >= 0; i -= 1) {
         const ch = CHAPTERS[i];
         const el = document.getElementById(ch.id);
         if (!el) continue;
-        if (marker >= el.offsetTop) {
+        if (el.getBoundingClientRect().top <= triggerLine) {
           setActiveId(ch.id);
           return;
         }
@@ -157,6 +159,66 @@ const MangaChapterSpine = ({ showSpine = true, ready = true }) => {
               result="holes"
             />
             <feComposite in="rough" in2="holes" operator="in" />
+          </filter>
+
+          {/* Colored manhwa / webtoon treatment: vibrant cel-shading + crisp contour ink */}
+          <filter
+            id="manhwa-color"
+            x="0"
+            y="0"
+            width="100%"
+            height="100%"
+            colorInterpolationFilters="sRGB"
+          >
+            <feColorMatrix
+              type="saturate"
+              values="1.68"
+              in="SourceGraphic"
+              result="sat"
+            />
+            <feComponentTransfer in="sat" result="lifted">
+              <feFuncR type="gamma" amplitude="1.04" exponent="0.90" offset="0.01" />
+              <feFuncG type="gamma" amplitude="1.03" exponent="0.92" offset="0.01" />
+              <feFuncB type="gamma" amplitude="1.05" exponent="0.90" offset="0.02" />
+              <feFuncA type="linear" slope="0" intercept="1" />
+            </feComponentTransfer>
+            <feGaussianBlur in="lifted" stdDeviation="1.0" result="smooth" />
+            <feComponentTransfer in="smooth" result="cel">
+              <feFuncR
+                type="discrete"
+                tableValues="0.08 0.21 0.35 0.50 0.66 0.82 0.97"
+              />
+              <feFuncG
+                type="discrete"
+                tableValues="0.08 0.21 0.35 0.50 0.66 0.82 0.97"
+              />
+              <feFuncB
+                type="discrete"
+                tableValues="0.08 0.21 0.35 0.50 0.66 0.82 0.97"
+              />
+              <feFuncA type="linear" slope="0" intercept="1" />
+            </feComponentTransfer>
+            <feColorMatrix
+              type="matrix"
+              in="SourceGraphic"
+              values="0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0.2126 0.7152 0.0722 0 0  0 0 0 1 0"
+              result="luma"
+            />
+            <feGaussianBlur in="luma" stdDeviation="0.48" result="lumaBlur" />
+            <feConvolveMatrix
+              in="lumaBlur"
+              order="3"
+              kernelMatrix="0 -1 0 -1 4 -1 0 -1 0"
+              preserveAlpha="true"
+              result="rawEdges"
+            />
+            <feComponentTransfer in="rawEdges" result="inkLines">
+              <feFuncR type="linear" slope="-3.5" intercept="1.06" />
+              <feFuncG type="linear" slope="-3.5" intercept="1.06" />
+              <feFuncB type="linear" slope="-3.5" intercept="1.06" />
+              <feFuncA type="linear" slope="0" intercept="1" />
+            </feComponentTransfer>
+            <feBlend in="cel" in2="inkLines" mode="multiply" />
           </filter>
         </defs>
       </svg>

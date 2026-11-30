@@ -1,11 +1,5 @@
 @use "../../styles/variables" as *;
 
-@property --domain-portal-radius {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
 @keyframes emberRise {
   0% {
     transform: translate3d(0, 24px, 0) rotate(45deg) scale(0.55);
@@ -59,28 +53,10 @@
 }
 
 .reducedMotion {
-  .wheelFade,
-  .titleWord,
-  :global(.domain-title-part) {
+  .wheelFade {
     opacity: 1;
     transform: none;
   }
-}
-
-.portalReveal {
-  pointer-events: none;
-  -webkit-mask-image: radial-gradient(
-    circle at center,
-    transparent 0,
-    transparent var(--domain-portal-radius),
-    #000 calc(var(--domain-portal-radius) + 2px)
-  );
-  mask-image: radial-gradient(
-    circle at center,
-    transparent 0,
-    transparent var(--domain-portal-radius),
-    #000 calc(var(--domain-portal-radius) + 2px)
-  );
 }
 
 .curtain {
@@ -196,21 +172,6 @@
   width: 100%;
   max-height: 100dvh;
   padding: clamp(12px, 2dvh, 24px) 16px;
-  gap: clamp(6px, 1.1dvh, 12px);
-}
-
-.kanjiBadge {
-  position: relative;
-  z-index: 4;
-  font-family: $font-jp;
-  font-size: clamp(0.74rem, 1.3vw, 0.92rem);
-  font-weight: 900;
-  letter-spacing: 0.22em;
-  color: $manga-paper;
-  background: rgba(13, 13, 18, 0.94);
-  border: 2px solid $accent-crimson;
-  padding: 5px 15px;
-  box-shadow: 4px 4px 0 $manga-paper;
 }
 
 // Static centered layout stage holding separate transform containers
@@ -360,92 +321,6 @@
   will-change: transform, opacity;
 }
 
-.domainWash {
-  position: fixed;
-  inset: 0;
-  z-index: 7;
-  opacity: 0;
-  clip-path: circle(0% at 50% 50%);
-  background:
-    repeating-conic-gradient(
-      from 8deg at 50% 50%,
-      rgba(229, 30, 42, 0.2) 0deg 1deg,
-      transparent 1deg 8deg
-    ),
-    radial-gradient(
-      circle at 50% 50%,
-      rgba(165, 16, 32, 0.96),
-      rgba(16, 8, 12, 0.98) 56%,
-      #050508 100%
-    );
-  pointer-events: none;
-
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(
-      rgba(243, 235, 221, 0.45) 0.8px,
-      transparent 1px
-    );
-    background-size: 8px 8px;
-    mask-image: radial-gradient(circle at center, #000 2%, transparent 75%);
-    opacity: 0.1;
-  }
-
-  &::after {
-    background-image: repeating-linear-gradient(
-      128deg,
-      transparent 0 34px,
-      rgba(0, 0, 0, 0.75) 35px 38px,
-      transparent 39px 61px
-    );
-    opacity: 0.42;
-    mix-blend-mode: multiply;
-  }
-}
-
-.domainTitle {
-  position: relative;
-  z-index: 4;
-  font-family: $font-display;
-  font-size: clamp(2.2rem, 6.2vw, 4.8rem);
-  line-height: 0.94;
-  letter-spacing: 0.05em;
-  color: $manga-paper;
-  text-shadow: 4px 4px 0 $accent-crimson, -2px -2px 0 $manga-paper;
-}
-
-.titleWord {
-  display: inline-block;
-  opacity: 0;
-  will-change: transform, opacity;
-}
-
-:global(.domain-title-part) {
-  opacity: 0;
-}
-
-.domainSub {
-  position: relative;
-  z-index: 4;
-  font-family: $font-mono;
-  font-size: clamp(0.7rem, 1.5vw, 0.9rem);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: $accent-crimson;
-}
-
-.slashBar {
-  position: relative;
-  z-index: 4;
-  width: clamp(160px, 28vw, 240px);
-  height: 4px;
-  background: linear-gradient(90deg, $accent-crimson, $accent-crimson, $manga-paper);
-  box-shadow: 0 0 18px rgba(229, 30, 42, 0.7);
-}
-
 .skipBtn {
   position: fixed;
   right: 24px;
@@ -492,10 +367,5 @@
   .speedField {
     animation: none;
     transition: none;
-  }
-
-  .portalReveal {
-    mask-image: none;
-    -webkit-mask-image: none;
   }
 }

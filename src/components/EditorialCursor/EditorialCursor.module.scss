@@ -1,0 +1,124 @@
+@use "../../styles/variables" as *;
+
+.cursorRoot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-120px, -120px, 0);
+  transition: opacity 0.2s ease;
+
+  @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+.cursorVisible {
+  opacity: 1;
+}
+
+.reticle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: $accent-crimson;
+  box-shadow: 0 0 12px rgba(229, 30, 42, 0.65);
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease,
+    width 0.2s ease,
+    height 0.2s ease;
+}
+
+.halo {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(229, 30, 42, 0.55);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.projectPill {
+  position: absolute;
+  left: 14px;
+  top: -14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  background: $accent-crimson;
+  color: $manga-paper;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+  font-family: $font-mono;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(0.86) translateY(4px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pillJp {
+  font-family: $font-jp;
+  font-size: 0.65rem;
+  opacity: 0.86;
+}
+
+/* Modes */
+.modeInteractive {
+  .dot {
+    transform: scale(0.55);
+  }
+
+  .halo {
+    transform: scale(1.42);
+    border-color: rgba(229, 30, 42, 0.9);
+  }
+}
+
+.modeBlade {
+  .dot {
+    background: $manga-paper;
+  }
+
+  .halo {
+    transform: scale(1.55) rotate(45deg);
+    border-radius: 2px;
+    border-color: $accent-crimson;
+  }
+}
+
+.modeProject {
+  .dot {
+    opacity: 0;
+  }
+
+  .halo {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  .projectPill {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}

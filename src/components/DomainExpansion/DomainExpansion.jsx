@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { createTimeline, stagger } from "animejs";
+import { createTimeline } from "animejs";
 import styles from "./DomainExpansion.module.scss";
 import { prefersReducedMotion } from "../../utils/mangaMotion";
 
-const EXIT_MS = 650;
+const EXIT_MS = 420;
 const HARD_TIMEOUT_MS = 6200;
 
 const WHEEL_OUTER_SRC = "/domain-wheel-outer.png";
@@ -91,7 +91,7 @@ const compileShader = (gl, type, source) => {
  * isolated transform containers for concentric wheel layers, green-screen-free
  * hand video playback, subtle red energy rings, and engulfing exit transition.
  */
-const DomainExpansion = ({ onComplete }) => {
+const DomainExpansion = ({ onRevealStart, onComplete }) => {
   const rootRef = useRef(null);
   const wheelOuterRef = useRef(null);
   const wheelSpokesRef = useRef(null);
@@ -226,13 +226,6 @@ const DomainExpansion = ({ onComplete }) => {
           onComplete: () => root?.classList.add(styles.ringLive),
         },
         120
-      )
-      .add(root?.querySelector(".title-left"), { opacity: [0, 1], translateX: ["-28vw", 0], duration: 560 }, 220)
-      .add(root?.querySelector(".title-right"), { opacity: [0, 1], translateX: ["28vw", 0], duration: 560 }, 220)
-      .add(
-        root?.querySelectorAll(".domain-title-part"),
-        { opacity: [0, 1], y: [14, 0], duration: 460, delay: stagger(70) },
-        240
       );
 
     return () => {
@@ -446,19 +439,8 @@ const DomainExpansion = ({ onComplete }) => {
       )
       .add(
         root?.querySelector(".wheel-scale-wrap"),
-        { scale: [1, 1.32], duration: 850, ease: "inCubic" },
+        { scale: [1, 1.32], duration: 760, ease: "inCubic" },
         480
-      )
-      // 3. Cinematic red-and-black engulfing domain transition
-      .add(
-        root?.querySelector(".domain-wash"),
-        {
-          opacity: [0, 1],
-          clipPath: ["circle(0% at 50% 50%)", "circle(150% at 50% 50%)"],
-          duration: 620,
-          ease: "inOutCubic",
-        },
-        880
       );
 
     return () => {
@@ -467,7 +449,7 @@ const DomainExpansion = ({ onComplete }) => {
     };
   }, [handsLocked]);
 
-  // Smooth portal reveal into homepage
+  // Smooth direct fade-out reveal synchronized with Hero entrance
   useEffect(() => {
     const reduceMotion = prefersReducedMotion();
     if ((!sequenceComplete && !reduceMotion) || !appReady || finished.current) {
@@ -476,6 +458,7 @@ const DomainExpansion = ({ onComplete }) => {
 
     if (reduceMotion) {
       finished.current = true;
+      onRevealStart?.();
       onComplete();
       return undefined;
     }
@@ -483,10 +466,10 @@ const DomainExpansion = ({ onComplete }) => {
     const root = rootRef.current;
     if (!root) return undefined;
 
-    root.classList.add(styles.portalReveal);
-    const radius = Math.ceil(Math.hypot(window.innerWidth, window.innerHeight) * 1.12);
+    root.style.pointerEvents = "none";
+    onRevealStart?.();
     const exitTimeline = createTimeline({
-      defaults: { ease: "inOutSine" },
+      defaults: { ease: "outCubic" },
       onComplete: () => {
         if (finished.current) return;
         finished.current = true;
@@ -496,7 +479,7 @@ const DomainExpansion = ({ onComplete }) => {
     });
     exitTimelineRef.current = exitTimeline;
     exitTimeline.add(root, {
-      "--domain-portal-radius": ["0px", `${radius}px`],
+      opacity: [1, 0],
       duration: EXIT_MS,
     });
 
@@ -504,7 +487,7 @@ const DomainExpansion = ({ onComplete }) => {
       exitTimeline.cancel();
       exitTimelineRef.current = null;
     };
-  }, [sequenceComplete, appReady, onComplete]);
+  }, [sequenceComplete, appReady, onRevealStart, onComplete]);
 
   const handleSkip = () => {
     introTimelineRef.current?.cancel();
@@ -514,6 +497,7 @@ const DomainExpansion = ({ onComplete }) => {
     if (finished.current) return;
     finished.current = true;
     document.body.style.overflow = previousOverflow.current;
+    onRevealStart?.();
     onComplete();
   };
 
@@ -558,10 +542,6 @@ const DomainExpansion = ({ onComplete }) => {
       <div className={`${styles.impactFlash} impact-flash`} aria-hidden="true" />
 
       <div className={styles.centerStage}>
-        <div className={`${styles.kanjiBadge} domain-title-part`}>
-          領域展開 • RYŌIKI TENKAI
-        </div>
-
         {/* Layout-only stage housing 3 isolated sibling transform containers */}
         <div className={styles.ritualStage}>
           {/* 1. Independent Energy Transform Container */}
@@ -621,22 +601,10 @@ const DomainExpansion = ({ onComplete }) => {
             </div>
           </div>
         </div>
-
-        <h2 className={styles.domainTitle} aria-label="Domain Expansion">
-          <span className={`${styles.titleWord} title-left`}>DOMAIN</span>{" "}
-          <span className={`${styles.titleWord} title-right`}>EXPANSION</span>
-        </h2>
-
-        <p className={`${styles.domainSub} domain-title-part`}>
-          FULL STACK ARCHITECTURE // SONAL SAI
-        </p>
-
-        <div className={`${styles.slashBar} domain-title-part`} />
       </div>
 
-      {/* Expanding red energy wave and cinematic red-and-black engulfing wash */}
+      {/* Expanding red energy wave */}
       <div className={`${styles.expandEnergyRing} expand-energy-ring`} aria-hidden="true" />
-      <div className={`${styles.domainWash} domain-wash`} aria-hidden="true" />
 
       <button
         type="button"
@@ -651,6 +619,7 @@ const DomainExpansion = ({ onComplete }) => {
 };
 
 DomainExpansion.propTypes = {
+  onRevealStart: PropTypes.func,
   onComplete: PropTypes.func.isRequired,
 };
 
