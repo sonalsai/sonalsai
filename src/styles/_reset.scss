@@ -40,6 +40,15 @@ img {
   display: block;
 }
 
+img,
+picture,
+svg image {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 ::selection {
   background: $accent-crimson;
   color: $manga-paper;

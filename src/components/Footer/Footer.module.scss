@@ -3,9 +3,11 @@
 
 .footer {
   position: relative;
-  background: $night-bg;
+  background:
+    radial-gradient(54rem 30rem at 82% 24%, rgba(229, 30, 42, 0.09), transparent 64%),
+    $night-bg;
   color: $manga-paper;
-  border-top: 4px solid $ink-black;
+  border-top: 3px solid $ink-black;
   overflow: hidden;
 }
 
@@ -17,24 +19,178 @@
   @include halftone-dots(rgba(16, 16, 16, 0.28), 1.5px, 7px);
 }
 
+/* ========== EDITORIAL FINALE SCENE ========== */
+.finaleContainer {
+  @include container;
+  padding-top: clamp(64px, 7.5vw, 108px);
+  padding-bottom: clamp(44px, 5.5vw, 72px);
+  border-bottom: 1px solid rgba(243, 235, 221, 0.14);
+}
+
+.finaleGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.72fr);
+  gap: clamp(28px, 4vw, 56px);
+  align-items: center;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.finaleCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.finaleKicker {
+  font-family: $font-mono;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: $accent-crimson;
+}
+
+.finaleTitle {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-family: $font-display;
+  font-size: clamp(2.85rem, 6.8vw, 5.6rem);
+  line-height: 0.9;
+  letter-spacing: 0.015em;
+  color: $manga-paper;
+}
+
+.finaleMask {
+  display: block;
+  overflow: hidden;
+}
+
+.finaleWord {
+  display: inline-block;
+}
+
+.finaleAccent {
+  color: $accent-crimson;
+}
+
+.finaleSub {
+  max-width: 540px;
+  font-size: clamp(0.95rem, 1.25vw, 1.05rem);
+  line-height: 1.62;
+  color: rgba(243, 235, 221, 0.74);
+  margin: 0;
+}
+
+.primaryActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  margin-top: 6px;
+}
+
+.primaryEmailBtn,
+.resumeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 20px;
+  font-family: $font-mono;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  border: 2px solid $manga-paper;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    transform: translate(-2px, -2px);
+    outline: none;
+  }
+}
+
+.primaryEmailBtn {
+  background: $accent-crimson;
+  border-color: $accent-crimson;
+  color: $manga-paper;
+  box-shadow: 5px 5px 0 $manga-paper;
+
+  &:hover,
+  &:focus-visible {
+    background: #c81622;
+    box-shadow: 7px 7px 0 $manga-paper;
+  }
+}
+
+.resumeBtn {
+  background: $night-surface;
+  color: $manga-paper;
+  box-shadow: 5px 5px 0 $accent-crimson;
+
+  &:hover,
+  &:focus-visible {
+    box-shadow: 7px 7px 0 $accent-crimson;
+  }
+}
+
+/* Interactive Seal Emblem */
+.emblemStage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(243, 235, 221, 0.14);
+
+  @media (max-width: 900px) {
+    max-width: 300px;
+  }
+}
+
+.emblemSvg {
+  width: min(240px, 100%);
+  height: auto;
+  display: block;
+}
+
+.emblemCaption {
+  font-family: $font-mono;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(243, 235, 221, 0.56);
+}
+
+/* ========== DIRECTORY & COLOPHON ========== */
 .container {
   @include container;
   display: grid;
   grid-template-columns: 1.4fr 0.8fr 1.2fr;
   gap: 40px;
-  padding-top: 56px;
-  padding-bottom: 48px;
+  padding-top: 48px;
+  padding-bottom: 44px;
 
   @media (max-width: 900px) {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 28px;
   }
 }
 
-.brandCol {
+.brandCol,
+.navCol,
+.connectCol {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  min-width: 0;
+}
+
+.brandCol {
+  gap: 14px;
 }
 
 .brandHeader {
@@ -61,7 +217,7 @@
 
 .tagline {
   color: $muted-text;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   max-width: 420px;
   line-height: 1.6;
 }
@@ -85,13 +241,15 @@
   button,
   a {
     font-family: $font-mono;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     color: $muted-text;
     transition: color 0.18s ease, transform 0.18s ease;
 
-    &:hover {
+    &:hover,
+    &:focus-visible {
       color: $manga-paper;
       transform: translateX(4px);
+      outline: none;
     }
   }
 }
@@ -108,7 +266,7 @@
   gap: 8px;
   padding: 10px 16px;
   background: $night-surface;
-  border: 2.5px solid $manga-paper;
+  border: 2px solid $manga-paper;
   box-shadow: 4px 4px 0 $ink-black;
   color: $manga-paper;
   font-family: $font-mono;
@@ -116,14 +274,11 @@
   font-weight: 700;
   transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 
-  &:hover {
+  &:hover,
+  &:focus-visible {
     transform: translate(-2px, -2px);
     box-shadow: 6px 6px 0 $manga-paper;
-  }
-
-  &:active {
-    transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 $manga-paper;
+    outline: none;
   }
 
   &.crimson {
@@ -131,7 +286,8 @@
     border-color: $ink-black;
     box-shadow: 4px 4px 0 $manga-paper;
 
-    &:hover {
+    &:hover,
+    &:focus-visible {
       box-shadow: 6px 6px 0 $accent-crimson;
     }
   }
@@ -153,5 +309,21 @@
     font-size: 0.72rem;
     letter-spacing: 0.08em;
     color: $muted-text;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primaryEmailBtn,
+  .resumeBtn,
+  .links button,
+  .links a,
+  .socialBtn {
+    transition: none;
+  }
+
+  .primaryEmailBtn:hover,
+  .resumeBtn:hover,
+  .socialBtn:hover {
+    transform: none;
   }
 }

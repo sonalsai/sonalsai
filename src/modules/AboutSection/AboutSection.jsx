@@ -1,35 +1,27 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import {
-  motion,
-  useInView,
-  useMotionValue,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "framer-motion";
-import { BsArrowRight, BsEnvelope } from "react-icons/bs";
-import MangaPanel from "../../components/MangaPanel/MangaPanel";
-import {
-  AUTHOR_EMAIL,
   profileSummary,
   dossierEntries,
-  storyActs,
-  engineeringPillars,
 } from "../../constants/data";
 import { scrollToSection } from "../../utils/scrollToSection";
 import LivingBlade from "./LivingBlade";
 import GitHubContributions from "./GitHubContributions";
+import { prefersReducedMotion } from "../../utils/mangaMotion";
 import {
-  viewportOnce,
-  inkSpring,
-  halftoneRevealVariants,
-  staggerContainerVariants,
-  staggerLineVariants,
-  panelSlamVariants,
-  prefersReducedMotion,
-} from "../../utils/mangaMotion";
+  clipMaskWipe,
+  depthParallax,
+  gsap,
+  revealMaskedText,
+  useEditorialScope,
+} from "../../utils/editorialMotion";
 import styles from "./AboutSection.module.scss";
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+const PORTRAIT_VB_W = 900;
+const PORTRAIT_VB_H = 1260;
+const TRAIL_LIFETIME_MS = 1350;
+const TRAIL_MAX_SEGMENTS = 140;
 
 const ATMOSPHERE_PARTICLES = [
   { id: "p1", left: "8%", top: "18%", size: 2, duration: 15, delay: 0, tone: "ivory" },
@@ -41,200 +33,474 @@ const ATMOSPHERE_PARTICLES = [
   { id: "p7", left: "91%", top: "32%", size: 2, duration: 15, delay: 2, tone: "ivory" },
 ];
 
-const NARRATIVE_HIGHLIGHTS = [
-  { term: "full-stack engineer", tone: "ivory" },
-  { term: "scalable applications", tone: "crimson" },
-  { term: "multi-tenant platforms", tone: "crimson" },
-  { term: "real-time applications", tone: "ivory" },
-  { term: "web and Android ecosystems", tone: "crimson" },
-  { term: "system architecture", tone: "ivory" },
-];
+const WORD_VARIANT_CLASS = {
+  chip: styles.wordJpChip,
+  stamp: styles.wordJpStamp,
+  hero: styles.wordJpHero,
+};
 
-const HIGHLIGHT_REGEX = new RegExp(
-  `(${NARRATIVE_HIGHLIGHTS.map((h) => h.term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`,
-  "g"
-);
+/** Renders one independently hoverable word that swaps cleanly to Japanese in place. */
+const HoverWord = ({
+  token,
+  activeWordId,
+  onWordHover,
+  variant = "chip",
+  className = "",
+}) => {
+  if (!token.jp) {
+    return <span>{token.en}</span>;
+  }
+  const active = activeWordId === token.id;
+  const toneClass =
+    token.tone === "crimson"
+      ? styles.termCrimson
+      : token.tone === "ivory"
+        ? styles.termIvory
+        : "";
 
-const TONE_BY_TERM = Object.fromEntries(NARRATIVE_HIGHLIGHTS.map((h) => [h.term, h.tone]));
-
-const renderHighlightedText = (text) =>
-  text.split(HIGHLIGHT_REGEX).map((part, idx) => {
-    const tone = TONE_BY_TERM[part];
-    if (!tone) return <Fragment key={idx}>{part}</Fragment>;
-    return (
-      <span
-        key={`${part}-${idx}`}
-        className={tone === "crimson" ? styles.termCrimson : styles.termIvory}
-      >
-        {part}
+  return (
+    <span
+      className={`${styles.wordSwap} ${toneClass} ${
+        active ? styles.wordActive : ""
+      } ${className}`}
+      data-about-word-id={token.id}
+      onMouseEnter={() => onWordHover(token.id)}
+      onMouseLeave={() => onWordHover(null)}
+    >
+      <span className={styles.wordEn} aria-hidden={active}>
+        {token.en}
       </span>
-    );
+      <span
+        className={`${styles.wordJp} ${WORD_VARIANT_CLASS[variant]}`}
+        aria-hidden={!active}
+        lang="ja"
+      >
+        {token.jp}
+      </span>
+    </span>
+  );
+};
+
+HoverWord.propTypes = {
+  token: PropTypes.shape({
+    id: PropTypes.string.isRequired,
+    en: PropTypes.string.isRequired,
+    jp: PropTypes.string,
+    tone: PropTypes.string,
+  }).isRequired,
+  activeWordId: PropTypes.string,
+  onWordHover: PropTypes.func.isRequired,
+  variant: PropTypes.oneOf(["chip", "stamp", "hero"]),
+  className: PropTypes.string,
+};
+
+const renderWordTokens = (tokens, activeWordId, onWordHover, variant = "chip") =>
+  tokens.map((token, idx) => (
+    <Fragment key={token.id}>
+      {idx > 0 ? " " : null}
+      <HoverWord
+        token={token}
+        activeWordId={activeWordId}
+        onWordHover={onWordHover}
+        variant={variant}
+      />
+    </Fragment>
+  ));
+
+const renderCountTokens = (text) => {
+  if (!text) return text;
+  // Wraps "15+" and "7.8" cleanly for GSAP Databook stat count-ups without inventing metrics
+  return text.split(/(15\+|7\.8)/g).map((part, idx) => {
+    if (part === "15+") {
+      return (
+        <span
+          key={`cnt-${idx}`}
+          data-count-target="15"
+          data-count-decimals="0"
+          data-count-suffix="+"
+        >
+          15+
+        </span>
+      );
+    }
+    if (part === "7.8") {
+      return (
+        <span
+          key={`cnt-${idx}`}
+          data-count-target="7.8"
+          data-count-decimals="1"
+          data-count-suffix=""
+        >
+          7.8
+        </span>
+      );
+    }
+    return <Fragment key={idx}>{part}</Fragment>;
   });
-
-const seqRise = (delay, distance = 12) => ({
-  hidden: { opacity: 0, y: distance },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1], delay },
-  },
-});
-
-const headingSettleVariants = {
-  hidden: { opacity: 0, y: 18, scale: 1.09 },
-  visible: (delay = 0.18) => ({
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      type: "spring",
-      stiffness: 380,
-      damping: 26,
-      delay,
-    },
-  }),
-};
-
-const ActIllustration = ({ num }) => {
-  switch (num) {
-    case "01":
-      return (
-        <svg className={styles.actDiagram} viewBox="0 0 180 90" fill="none" aria-hidden="true">
-          <circle cx="28" cy="45" r="9" stroke="currentColor" strokeWidth="2.5" />
-          <circle cx="90" cy="22" r="8" stroke="#E51E2A" strokeWidth="2.5" />
-          <circle cx="90" cy="68" r="8" stroke="currentColor" strokeWidth="2.5" />
-          <rect x="138" y="34" width="24" height="22" stroke="currentColor" strokeWidth="2.5" />
-          <path d="M37 42 L82 24 M37 48 L82 66 M98 22 L138 40 M98 68 L138 50" stroke="currentColor" strokeWidth="2" />
-          <path d="M12 78 H168" stroke="#E51E2A" strokeWidth="1.5" strokeDasharray="5 5" />
-        </svg>
-      );
-    case "02":
-      return (
-        <svg className={styles.actDiagram} viewBox="0 0 180 90" fill="none" aria-hidden="true">
-          <rect x="14" y="16" width="46" height="58" stroke="currentColor" strokeWidth="2.2" />
-          <rect x="70" y="16" width="46" height="58" stroke="#E51E2A" strokeWidth="2.2" />
-          <rect x="126" y="16" width="40" height="58" stroke="currentColor" strokeWidth="2.2" />
-          <path d="M60 32 H70 M116 32 H126 M60 58 H70 M116 58 H126" stroke="#E51E2A" strokeWidth="2.5" />
-          <path d="M22 30 H52 M22 44 H44 M78 30 H108 M78 44 H102 M134 30 H158" stroke="currentColor" strokeWidth="1.8" />
-        </svg>
-      );
-    default:
-      return (
-        <svg className={styles.actDiagramWide} viewBox="0 0 260 110" fill="none" aria-hidden="true">
-          <rect x="12" y="14" width="110" height="82" stroke="currentColor" strokeWidth="2.4" />
-          <path d="M12 32 H122" stroke="currentColor" strokeWidth="2" />
-          <path d="M28 52 L42 62 L28 72 M50 72 H76" stroke="#E51E2A" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-          <rect x="140" y="14" width="108" height="36" stroke="currentColor" strokeWidth="2.2" />
-          <rect x="140" y="60" width="50" height="36" stroke="#E51E2A" strokeWidth="2.2" />
-          <rect x="198" y="60" width="50" height="36" stroke="currentColor" strokeWidth="2.2" />
-        </svg>
-      );
-  }
-};
-
-ActIllustration.propTypes = {
-  num: PropTypes.string.isRequired,
-};
-
-const AbilityDiagram = ({ num }) => {
-  switch (num) {
-    case "01":
-      return (
-        <svg className={styles.abilitySvg} viewBox="0 0 72 44" fill="none" aria-hidden="true">
-          <rect x="3" y="5" width="38" height="28" stroke="currentColor" strokeWidth="2" />
-          <path d="M3 13 H41" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M46 36 C54 10, 62 32, 69 8" stroke="#E51E2A" strokeWidth="2.2" strokeLinecap="round" />
-          <circle cx="69" cy="8" r="2.5" fill="#E51E2A" />
-        </svg>
-      );
-    case "02":
-      return (
-        <svg className={styles.abilitySvg} viewBox="0 0 72 44" fill="none" aria-hidden="true">
-          <rect x="4" y="8" width="18" height="28" stroke="currentColor" strokeWidth="2" />
-          <rect x="30" y="4" width="16" height="14" stroke="#E51E2A" strokeWidth="2" />
-          <rect x="30" y="26" width="16" height="14" stroke="currentColor" strokeWidth="2" />
-          <rect x="54" y="14" width="14" height="16" stroke="currentColor" strokeWidth="2" />
-          <path d="M22 18 L30 11 M22 26 L30 33 M46 11 L54 20 M46 33 L54 24" stroke="#E51E2A" strokeWidth="1.8" />
-        </svg>
-      );
-    case "03":
-      return (
-        <svg className={styles.abilitySvg} viewBox="0 0 72 44" fill="none" aria-hidden="true">
-          <path d="M36 4 L58 12 V23 C58 32 48 38 36 41 C24 38 14 32 14 23 V12 Z" stroke="currentColor" strokeWidth="2.2" />
-          <path d="M26 22 L33 29 L47 15" stroke="#E51E2A" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-    default:
-      return (
-        <svg className={styles.abilitySvg} viewBox="0 0 72 44" fill="none" aria-hidden="true">
-          <rect x="6" y="6" width="22" height="34" rx="2" stroke="currentColor" strokeWidth="2" />
-          <rect x="36" y="10" width="30" height="26" stroke="#E51E2A" strokeWidth="2" />
-          <path d="M13 35 H21 M42 18 H60 M42 25 H54" stroke="currentColor" strokeWidth="1.8" />
-        </svg>
-      );
-  }
-};
-
-AbilityDiagram.propTypes = {
-  num: PropTypes.string.isRequired,
 };
 
 const AboutSection = () => {
   const sectionRef = useRef(null);
   const introRef = useRef(null);
-  const timelineRef = useRef(null);
+  const portraitTrackRef = useRef(null);
+  const trailGroupRef = useRef(null);
+  const trailStateRef = useRef({
+    nodes: [],
+    lastPoint: null,
+    rafId: 0,
+  });
   const reduceMotion = prefersReducedMotion();
-  // Observe the unclipped intro grid so angled portrait reveals never stall at opacity 0
-  const introInView = useInView(introRef, { once: true, amount: 0.08 });
-
   const [isMobileView, setIsMobileView] = useState(false);
-  const [canHoverMouse, setCanHoverMouse] = useState(false);
-
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const springX = useSpring(mouseX, { stiffness: 85, damping: 22 });
-  const springY = useSpring(mouseY, { stiffness: 85, damping: 22 });
-
-  const portraitMouseX = useTransform(springX, (v) => v * 5);
-  const portraitMouseY = useTransform(springY, (v) => v * 4);
-  const auraMouseX = useTransform(springX, (v) => v * -12);
-  const auraMouseY = useTransform(springY, (v) => v * -9);
+  const [activeWordId, setActiveWordId] = useState(null);
 
   useEffect(() => {
     const syncViewportMode = () => {
-      const mobile = window.innerWidth <= 920;
-      const finePointer = Boolean(
-        window.matchMedia?.("(hover: hover) and (pointer: fine)").matches
-      );
-      setIsMobileView(mobile);
-      setCanHoverMouse(!mobile && finePointer && !prefersReducedMotion());
+      setIsMobileView(window.innerWidth <= 920);
     };
-
     syncViewportMode();
     window.addEventListener("resize", syncViewportMode, { passive: true });
     return () => window.removeEventListener("resize", syncViewportMode);
   }, []);
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
+  // GSAP + ScrollTrigger editorial choreography for Intro, Portrait, Parallax, and Databook
+  useEditorialScope(sectionRef, ({ conditions, scope }) => {
+    const { desktop, tablet, reduced } = conditions;
+    const parallaxScale = desktop ? 1 : tablet ? 0.5 : 0;
 
-  // Subtle scroll-linked parallax strictly on background elements & halftone textures (portrait face stays static)
-  const bgParallaxY = useTransform(scrollYProgress, [0, 1], [-18, 18]);
-  const portraitBgParallaxY = useTransform(scrollYProgress, [0, 1], [10, -10]);
-  const halftoneParallaxY = useTransform(scrollYProgress, [0, 1], [-8, 8]);
+    if (reduced) {
+      gsap.set(
+        scope.querySelectorAll(
+          "[data-about-portrait], [data-about-strike], [data-about-word], [data-about-fade], [data-dossier-cell]"
+        ),
+        { clearProps: "all", opacity: 1 }
+      );
+      return undefined;
+    }
 
-  // Scroll-linked vertical progress indicator for Three Acts timeline
-  const { scrollYProgress: timelineRawProgress } = useScroll({
-    target: timelineRef,
-    offset: ["start 75%", "end 68%"],
-  });
-  const timelineProgress = useSpring(timelineRawProgress, {
-    stiffness: 190,
-    damping: 30,
-    restDelta: 0.001,
-  });
+    // 1. Background watermark & halftone depth parallax
+    const watermarkEl = scope.querySelector("[data-about-watermark]");
+    if (watermarkEl && parallaxScale > 0) {
+      depthParallax(watermarkEl, {
+        trigger: scope,
+        fromY: -22 * parallaxScale,
+        toY: 22 * parallaxScale,
+        scrub: 0.65,
+      });
+    }
+
+    scope.querySelectorAll("[data-about-halftone]").forEach((el, idx) => {
+      if (parallaxScale > 0) {
+        depthParallax(el, {
+          trigger: scope,
+          fromY: (idx % 2 === 0 ? -12 : 12) * parallaxScale,
+          toY: (idx % 2 === 0 ? 12 : -12) * parallaxScale,
+          scrub: 0.7,
+        });
+      }
+    });
+
+    // 2. Portrait editorial wipe + restrained portrait/edge parallax
+    const portraitPanel = scope.querySelector("[data-about-portrait]");
+    if (portraitPanel) {
+      clipMaskWipe(portraitPanel, {
+        direction: "diagonal",
+        trigger: portraitPanel,
+        start: "top 82%",
+        duration: 0.9,
+        scaleFrom: 1.06,
+      });
+    }
+
+    const portraitImg = scope.querySelector("[data-about-portrait-img]");
+    const portraitAura = scope.querySelector("[data-about-aura]");
+    const portraitEdge = scope.querySelector("[data-about-edge]");
+    if (parallaxScale > 0) {
+      if (portraitImg) {
+        depthParallax(portraitImg, {
+          trigger: portraitPanel || scope,
+          fromY: -12 * parallaxScale,
+          toY: 12 * parallaxScale,
+          scrub: 0.6,
+        });
+      }
+      if (portraitAura) {
+        depthParallax(portraitAura, {
+          trigger: portraitPanel || scope,
+          fromY: 14 * parallaxScale,
+          toY: -14 * parallaxScale,
+          scrub: 0.6,
+        });
+      }
+      if (portraitEdge) {
+        depthParallax(portraitEdge, {
+          trigger: portraitPanel || scope,
+          fromY: -10 * parallaxScale,
+          toY: 10 * parallaxScale,
+          scrub: 0.6,
+        });
+      }
+    }
+
+    // Desktop mouse pointer depth on portrait aura & halftone edge
+    let cleanupPointer = null;
+    if (desktop && window.matchMedia("(pointer: fine)").matches && (portraitAura || portraitEdge)) {
+      const auraX = portraitAura ? gsap.quickTo(portraitAura, "x", { duration: 0.5, ease: "power3.out" }) : null;
+      const auraY = portraitAura ? gsap.quickTo(portraitAura, "y", { duration: 0.5, ease: "power3.out" }) : null;
+      const edgeX = portraitEdge ? gsap.quickTo(portraitEdge, "x", { duration: 0.5, ease: "power3.out" }) : null;
+      const edgeY = portraitEdge ? gsap.quickTo(portraitEdge, "y", { duration: 0.5, ease: "power3.out" }) : null;
+
+      const onMove = (e) => {
+        const r = scope.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        auraX?.(nx * -14);
+        auraY?.(ny * -10);
+        edgeX?.(nx * 6);
+        edgeY?.(ny * 5);
+      };
+      const onLeave = () => {
+        auraX?.(0);
+        auraY?.(0);
+        edgeX?.(0);
+        edgeY?.(0);
+      };
+      scope.addEventListener("pointermove", onMove, { passive: true });
+      scope.addEventListener("pointerleave", onLeave, { passive: true });
+      cleanupPointer = () => {
+        scope.removeEventListener("pointermove", onMove);
+        scope.removeEventListener("pointerleave", onLeave);
+      };
+    }
+
+    // 3. Intro Strike + Masked Editorial Heading + Narrative Lines
+    const introTarget = introRef.current || scope;
+    const strikeEl = scope.querySelector("[data-about-strike]");
+    if (strikeEl) {
+      gsap.fromTo(
+        strikeEl,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          duration: 0.72,
+          ease: "power3.out",
+          scrollTrigger: { trigger: introTarget, start: "top 80%", once: true },
+        }
+      );
+    }
+
+    const introWords = scope.querySelectorAll("[data-about-word]");
+    if (introWords.length) {
+      revealMaskedText(introWords, {
+        trigger: introTarget,
+        start: "top 80%",
+        stagger: 0.1,
+        duration: 0.65,
+      });
+    }
+
+    const fadeEls = scope.querySelectorAll("[data-about-fade]");
+    if (fadeEls.length) {
+      gsap.fromTo(
+        fadeEls,
+        { opacity: 0, y: 16 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.55,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: { trigger: introTarget, start: "top 78%", once: true },
+        }
+      );
+    }
+
+    // 4. Databook Cells Entrance + Divider Draw + Live Number Count-ups
+    const dossierGrid = scope.querySelector("[data-dossier-grid]");
+    const dossierRule = scope.querySelector("[data-dossier-rule]");
+    if (dossierRule) {
+      gsap.fromTo(
+        dossierRule,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          duration: 0.6,
+          ease: "power3.out",
+          scrollTrigger: { trigger: dossierGrid || dossierRule, start: "top 84%", once: true },
+        }
+      );
+    }
+
+    const cells = scope.querySelectorAll("[data-dossier-cell]");
+    if (cells.length) {
+      gsap.fromTo(
+        cells,
+        { opacity: 0, y: 24 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.58,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: { trigger: dossierGrid, start: "top 82%", once: true },
+        }
+      );
+    }
+
+    scope.querySelectorAll("[data-count-target]").forEach((el) => {
+      const target = Number.parseFloat(el.getAttribute("data-count-target") || "0");
+      const decimals = Number.parseInt(el.getAttribute("data-count-decimals") || "0", 10);
+      const suffix = el.getAttribute("data-count-suffix") || "";
+      const state = { val: 0 };
+
+      gsap.to(state, {
+        val: target,
+        duration: 1.05,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: dossierGrid || el,
+          start: "top 82%",
+          once: true,
+        },
+        onUpdate: () => {
+          el.textContent = `${
+            decimals > 0 ? state.val.toFixed(decimals) : Math.round(state.val)
+          }${suffix}`;
+        },
+        onComplete: () => {
+          el.textContent = `${
+            decimals > 0 ? target.toFixed(decimals) : Math.round(target)
+          }${suffix}`;
+        },
+      });
+    });
+
+    return () => {
+      cleanupPointer?.();
+    };
+  }, []);
+
+  useEffect(() => {
+    const state = trailStateRef.current;
+    return () => {
+      if (state.rafId) {
+        window.cancelAnimationFrame(state.rafId);
+        state.rafId = 0;
+      }
+      state.nodes.length = 0;
+      state.lastPoint = null;
+    };
+  }, []);
+
+  const stepManhwaTrail = () => {
+    const state = trailStateRef.current;
+    const now = performance.now();
+    let writeIdx = 0;
+
+    for (let i = 0; i < state.nodes.length; i += 1) {
+      const entry = state.nodes[i];
+      const progress = (now - entry.bornAt) / TRAIL_LIFETIME_MS;
+      if (progress >= 1) {
+        entry.el.remove();
+        continue;
+      }
+      // Hold full saturation briefly along fresh stroke, then ease smoothly back to monochrome ink
+      const fade = progress < 0.18 ? 1 : 1 - (progress - 0.18) / 0.82;
+      entry.el.setAttribute("stroke-opacity", (fade * fade).toFixed(3));
+      state.nodes[writeIdx] = entry;
+      writeIdx += 1;
+    }
+    state.nodes.length = writeIdx;
+
+    if (writeIdx > 0) {
+      state.rafId = window.requestAnimationFrame(stepManhwaTrail);
+    } else {
+      state.rafId = 0;
+    }
+  };
+
+  const toPortraitSvgPoint = (e) => {
+    const track = portraitTrackRef.current;
+    if (!track) return null;
+    const rect = track.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    return {
+      x: ((e.clientX - rect.left) / rect.width) * PORTRAIT_VB_W,
+      y: ((e.clientY - rect.top) / rect.height) * PORTRAIT_VB_H,
+    };
+  };
+
+  const appendManhwaStroke = (from, to) => {
+    const group = trailGroupRef.current;
+    if (!group) return;
+    const state = trailStateRef.current;
+
+    const line = document.createElementNS(SVG_NS, "line");
+    line.setAttribute("x1", from.x.toFixed(1));
+    line.setAttribute("y1", from.y.toFixed(1));
+    line.setAttribute("x2", to.x.toFixed(1));
+    line.setAttribute("y2", to.y.toFixed(1));
+    line.setAttribute("stroke", "#ffffff");
+    line.setAttribute("stroke-width", "96");
+    line.setAttribute("stroke-linecap", "round");
+    line.setAttribute("stroke-opacity", "1");
+
+    group.appendChild(line);
+    state.nodes.push({ el: line, bornAt: performance.now() });
+
+    if (state.nodes.length > TRAIL_MAX_SEGMENTS) {
+      const stale = state.nodes.shift();
+      stale?.el.remove();
+    }
+    if (!state.rafId) {
+      state.rafId = window.requestAnimationFrame(stepManhwaTrail);
+    }
+  };
+
+  const canPaintManhwaPath = (e) => {
+    if (reduceMotion || e.pointerType === "touch") return false;
+    return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  };
+
+  const handlePortraitPointerEnter = (e) => {
+    if (!canPaintManhwaPath(e)) return;
+    const point = toPortraitSvgPoint(e);
+    if (!point) return;
+    trailStateRef.current.lastPoint = point;
+    appendManhwaStroke(point, { x: point.x + 0.1, y: point.y });
+  };
+
+  const handlePortraitPointerMove = (e) => {
+    if (!canPaintManhwaPath(e)) return;
+    const point = toPortraitSvgPoint(e);
+    if (!point) return;
+
+    const prev = trailStateRef.current.lastPoint;
+    if (!prev) {
+      trailStateRef.current.lastPoint = point;
+      appendManhwaStroke(point, { x: point.x + 0.1, y: point.y });
+      return;
+    }
+
+    if (Math.hypot(point.x - prev.x, point.y - prev.y) < 3) return;
+    appendManhwaStroke(prev, point);
+    trailStateRef.current.lastPoint = point;
+  };
+
+  const handlePortraitPointerLeave = () => {
+    trailStateRef.current.lastPoint = null;
+  };
+
+  const handleWordHover = (wordId) => {
+    if (
+      wordId &&
+      !window.matchMedia?.("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
+    setActiveWordId(wordId);
+  };
 
   const handleProjectSelect = (projectId) => {
     const targetId = document.getElementById(`project-${projectId}`)
@@ -243,37 +509,18 @@ const AboutSection = () => {
     scrollToSection(targetId);
   };
 
-  const handlePointerMove = (e) => {
-    if (!canHoverMouse) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
-    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
-  };
-
-  const handlePointerLeave = () => {
-    if (!canHoverMouse) return;
-    mouseX.set(0);
-    mouseY.set(0);
-  };
-
   const desktopMotion = !reduceMotion && !isMobileView;
 
   return (
-    <section
-      ref={sectionRef}
-      className={styles.about}
-      id="about"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-    >
+    <section ref={sectionRef} className={styles.about} id="about">
       {/* Background Parallax Japanese Watermark, Subtle Particles & Halftones */}
-      <motion.div
+      <div
         className={styles.parallaxWatermark}
-        style={reduceMotion ? undefined : { y: bgParallaxY }}
+        data-about-watermark
         aria-hidden="true"
       >
         物語 // ORIGIN ARC
-      </motion.div>
+      </div>
 
       {desktopMotion && (
         <div className={styles.atmosphereParticles} aria-hidden="true">
@@ -296,94 +543,125 @@ const AboutSection = () => {
         </div>
       )}
 
-      <motion.div
+      <div
         className={styles.halftoneTopRight}
-        style={desktopMotion ? { y: halftoneParallaxY } : undefined}
-        variants={halftoneRevealVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={viewportOnce}
+        data-about-halftone
         aria-hidden="true"
       />
-      <motion.div
+      <div
         className={styles.halftoneMidLeft}
-        style={desktopMotion ? { y: halftoneParallaxY } : undefined}
-        variants={halftoneRevealVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={viewportOnce}
+        data-about-halftone
         aria-hidden="true"
       />
 
-      {/* Ambient interactive Living Blade centerpiece on far right (pauses off-viewport) */}
-      <LivingBlade sectionRef={sectionRef} />
+      {/* Ambient interactive Living Blade centerpiece on far right */}
+      <div data-cursor="blade">
+        <LivingBlade sectionRef={sectionRef} />
+      </div>
 
       <div className={styles.container}>
         {/* ================= SECTION 1 — MANGA CHARACTER INTRODUCTION ================= */}
         <div className={styles.introBlock}>
-          {desktopMotion && (
-            <motion.div
-              className={styles.introSpeedFlash}
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={
-                introInView
-                  ? { opacity: [0, 0.85, 0], scale: [0.96, 1.03, 1.04] }
-                  : { opacity: 0 }
-              }
-              transition={{
-                duration: 0.9,
-                ease: [0.22, 1, 0.36, 1],
-                times: [0, 0.28, 1],
-              }}
-              aria-hidden="true"
-            />
-          )}
-
           <div className={styles.speedStrikeWrap} aria-hidden="true">
-            <motion.div
-              className={styles.speedStrike}
-              initial={{ scaleX: 0 }}
-              animate={introInView ? { scaleX: 1 } : { scaleX: 0 }}
-              transition={
-                reduceMotion
-                  ? { duration: 0 }
-                  : { duration: 0.7, ease: [0.22, 1, 0.36, 1] }
-              }
-            />
+            <div className={styles.speedStrike} data-about-strike />
           </div>
 
           <div ref={introRef} className={styles.introGrid}>
-            {/* Left Portrait Column (~40% desktop width): face image stays static, parallax only on bg aura & halftone */}
+            {/* Left Portrait Column (~40% desktop width) */}
             <div className={styles.portraitParallaxWrap}>
-              <motion.div
+              <div
                 className={styles.portraitAura}
-                style={
-                  reduceMotion
-                    ? undefined
-                    : canHoverMouse
-                    ? { x: auraMouseX, y: auraMouseY }
-                    : { y: portraitBgParallaxY }
-                }
+                data-about-aura
                 aria-hidden="true"
               />
-              <figure className={styles.portraitPanel}>
-                <img
-                  src="/IMG_9819.jpeg"
-                  width="900"
-                  height="1600"
-                  decoding="async"
-                  alt="Sonal Sai — Full Stack Software Engineer"
-                  className={styles.portraitImg}
-                />
-                <motion.div
+              <figure
+                className={styles.portraitPanel}
+                data-about-portrait
+                onPointerEnter={handlePortraitPointerEnter}
+                onPointerMove={handlePortraitPointerMove}
+                onPointerLeave={handlePortraitPointerLeave}
+              >
+                <div
+                  ref={portraitTrackRef}
+                  className={styles.portraitTrack}
+                  data-about-portrait-img
+                >
+                  <img
+                    src="/IMG_9819.jpeg"
+                    width="900"
+                    height="1600"
+                    decoding="async"
+                    alt="Sonal Sai — Full Stack Software Engineer"
+                    className={styles.portraitImg}
+                  />
+                  <svg
+                    className={styles.portraitManhwaSvg}
+                    viewBox={`0 0 ${PORTRAIT_VB_W} ${PORTRAIT_VB_H}`}
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <filter
+                        id="manhwa-trail-soft"
+                        filterUnits="userSpaceOnUse"
+                        x="-40"
+                        y="-40"
+                        width={PORTRAIT_VB_W + 80}
+                        height={PORTRAIT_VB_H + 80}
+                      >
+                        <feTurbulence
+                          type="fractalNoise"
+                          baseFrequency="0.032"
+                          numOctaves="2"
+                          seed="7"
+                          result="brushNoise"
+                        />
+                        <feDisplacementMap
+                          in="SourceGraphic"
+                          in2="brushNoise"
+                          scale="18"
+                          xChannelSelector="R"
+                          yChannelSelector="G"
+                          result="brushedPath"
+                        />
+                        <feGaussianBlur in="brushedPath" stdDeviation="1.8" />
+                      </filter>
+                      <mask
+                        id="about-manhwa-trail"
+                        maskUnits="userSpaceOnUse"
+                        x="0"
+                        y="0"
+                        width={PORTRAIT_VB_W}
+                        height={PORTRAIT_VB_H}
+                      >
+                        <rect
+                          x="0"
+                          y="0"
+                          width={PORTRAIT_VB_W}
+                          height={PORTRAIT_VB_H}
+                          fill="#000000"
+                        />
+                        <g
+                          ref={trailGroupRef}
+                          filter="url(#manhwa-trail-soft)"
+                        />
+                      </mask>
+                    </defs>
+                    <image
+                      href="/IMG_9819.jpeg"
+                      x="0"
+                      y="-153"
+                      width="900"
+                      height="1600"
+                      preserveAspectRatio="none"
+                      filter="url(#manhwa-color)"
+                      mask="url(#about-manhwa-trail)"
+                    />
+                  </svg>
+                </div>
+                <div
                   className={styles.portraitEdgeTone}
-                  style={
-                    desktopMotion
-                      ? canHoverMouse
-                        ? { x: portraitMouseX, y: portraitMouseY }
-                        : { y: halftoneParallaxY }
-                      : undefined
-                  }
+                  data-about-edge
                   aria-hidden="true"
                 />
                 <figcaption className={styles.portraitPlate}>
@@ -394,107 +672,83 @@ const AboutSection = () => {
             </div>
 
             {/* Right Editorial Column */}
-            <div className={styles.introEditorial}>
-              <motion.div
-                className={styles.introMetaBar}
-                variants={seqRise(0.06, 10)}
-                initial="hidden"
-                animate={introInView ? "visible" : "hidden"}
-              >
+            <div className={styles.introEditorial} data-about-editorial>
+              <div className={styles.introMetaBar} data-about-fade>
                 <span className={styles.metaFileTag}>
-                  {"CHARACTER FILE 001 // SONAL SAI"}
+                  {renderWordTokens(
+                    profileSummary.aboutTokens.file,
+                    activeWordId,
+                    handleWordHover
+                  )}
                 </span>
                 <span className={styles.verticalJp} aria-hidden="true">
                   ソナル・サイ・紹介
                 </span>
-              </motion.div>
+              </div>
 
               <div className={styles.headlineGroup}>
-                <motion.div
-                  className={styles.identityRow}
-                  variants={seqRise(0.13, 10)}
-                  initial="hidden"
-                  animate={introInView ? "visible" : "hidden"}
-                >
-                  <span className={styles.identityStamp}>CHAPTER 02</span>
-                  <span className={styles.identitySub}>
-                    FULL STACK ENGINEER
+                <div className={styles.identityRow} data-about-fade>
+                  <span className={styles.identityStamp}>
+                    {renderWordTokens(
+                      profileSummary.aboutTokens.chapter,
+                      activeWordId,
+                      handleWordHover,
+                      "stamp"
+                    )}
                   </span>
-                </motion.div>
+                  <span className={styles.identitySub}>
+                    {renderWordTokens(
+                      profileSummary.aboutTokens.role,
+                      activeWordId,
+                      handleWordHover
+                    )}
+                  </span>
+                </div>
 
-                {/* Heading scale-and-settle impact with brief manga frame flash behind */}
                 <div className={styles.heroHeadingWrap}>
-                  {!reduceMotion && (
-                    <motion.span
-                      className={styles.headingImpactFrame}
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={
-                        introInView
-                          ? { opacity: [0, 0.9, 0], scale: [0.95, 1.03, 1] }
-                          : { opacity: 0 }
-                      }
-                      transition={{
-                        duration: 0.48,
-                        ease: [0.22, 1, 0.36, 1],
-                        delay: 0.18,
-                        times: [0, 0.35, 1],
-                      }}
-                      aria-hidden="true"
-                    />
-                  )}
                   <h2 className={styles.heroHeading} aria-label="WHO AM I?">
-                    <motion.span
-                      className={styles.headingWord}
-                      variants={headingSettleVariants}
-                      initial="hidden"
-                      animate={introInView ? "visible" : "hidden"}
-                      custom={0.18}
-                    >
-                      WHO
-                    </motion.span>{" "}
-                    <motion.span
-                      className={`${styles.headingWord} ${styles.headingWordAccent}`}
-                      variants={headingSettleVariants}
-                      initial="hidden"
-                      animate={introInView ? "visible" : "hidden"}
-                      custom={0.28}
-                    >
-                      AM I?
-                    </motion.span>
+                    {profileSummary.aboutTokens.heading.map((token, idx) => (
+                      <Fragment key={token.id}>
+                        {idx > 0 ? " " : null}
+                        <span className={styles.headingWordMask}>
+                          <span
+                            className={`${styles.headingWord} ${
+                              token.accent ? styles.headingWordAccent : ""
+                            }`}
+                            data-about-word
+                          >
+                            <HoverWord
+                              token={token}
+                              activeWordId={activeWordId}
+                              onWordHover={handleWordHover}
+                              variant="hero"
+                            />
+                          </span>
+                        </span>
+                      </Fragment>
+                    ))}
                   </h2>
                 </div>
               </div>
 
-              <motion.div
-                className={styles.narrativeStack}
-                variants={{
-                  hidden: {},
-                  visible: {
-                    transition: {
-                      staggerChildren: 0.08,
-                      delayChildren: 0.34,
-                    },
-                  },
-                }}
-                initial="hidden"
-                animate={introInView ? "visible" : "hidden"}
-              >
-                {profileSummary.aboutNarrative.map((paragraph) => (
-                  <motion.p
-                    key={paragraph.slice(0, 24)}
+              <div className={styles.narrativeStack}>
+                {profileSummary.aboutTokens.paragraphs.map((tokens, idx) => (
+                  <p
+                    key={`about-p-${idx}`}
                     className={styles.narrativeLine}
-                    variants={staggerLineVariants}
+                    data-about-fade
                   >
-                    {renderHighlightedText(paragraph)}
-                  </motion.p>
+                    {renderWordTokens(tokens, activeWordId, handleWordHover)}
+                  </p>
                 ))}
-                <motion.p
-                  className={styles.narrativeMotto}
-                  variants={staggerLineVariants}
-                >
-                  {profileSummary.aboutMotto}
-                </motion.p>
-              </motion.div>
+                <p className={styles.narrativeMotto} data-about-fade>
+                  {renderWordTokens(
+                    profileSummary.aboutTokens.motto,
+                    activeWordId,
+                    handleWordHover
+                  )}
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -508,19 +762,19 @@ const AboutSection = () => {
               </span>
               <h3 className={styles.subTitle}>DATABOOK RECORD</h3>
             </div>
-            <span className={styles.headRule} aria-hidden="true" />
+            <span
+              className={styles.headRule}
+              data-dossier-rule
+              aria-hidden="true"
+            />
           </div>
 
-          <dl className={styles.dossierGrid}>
-            {dossierEntries.map((entry, idx) => (
-              <motion.div
+          <dl className={styles.dossierGrid} data-dossier-grid>
+            {dossierEntries.map((entry) => (
+              <div
                 key={entry.code}
                 className={styles.dossierCell}
-                variants={panelSlamVariants}
-                initial="hidden"
-                whileInView="visible"
-                viewport={viewportOnce}
-                custom={idx * 0.06}
+                data-dossier-cell
               >
                 <div className={styles.cellTop}>
                   <span className={styles.cellCode}>{entry.code}</span>
@@ -534,11 +788,15 @@ const AboutSection = () => {
                       <span className={styles.cellPeriodBadge}>{entry.period}</span>
                     )}
                     {entry.badge && (
-                      <span className={styles.cellIdBadge}>{entry.badge}</span>
+                      <span className={styles.cellIdBadge}>
+                        {renderCountTokens(entry.badge)}
+                      </span>
                     )}
                   </div>
 
-                  <p className={styles.cellHighlight}>{entry.highlight}</p>
+                  <p className={styles.cellHighlight}>
+                    {renderCountTokens(entry.highlight)}
+                  </p>
 
                   {entry.meta && <p className={styles.cellMetaText}>{entry.meta}</p>}
 
@@ -564,194 +822,12 @@ const AboutSection = () => {
                     </div>
                   )}
                 </dd>
-              </motion.div>
+              </div>
             ))}
           </dl>
 
           <GitHubContributions />
         </div>
-
-        {/* ================= SECTION 3 — ORIGIN STORY (EDITORIAL VERTICAL TIMELINE) ================= */}
-        <div className={styles.originBlock}>
-          <div className={styles.subSectionHead}>
-            <div>
-              <span className={styles.subKicker}>
-                {"ORIGIN STORY // 物語の軌跡"}
-              </span>
-              <h3 className={styles.subTitle}>THREE ACTS OF CRAFT</h3>
-            </div>
-            <span className={styles.headRule} aria-hidden="true" />
-          </div>
-
-          <div ref={timelineRef} className={styles.timelineWrap}>
-            {/* Thin crimson vertical timeline rail tracking scroll progress */}
-            <div className={styles.timelineRail} aria-hidden="true">
-              <motion.span
-                className={styles.timelineProgress}
-                style={
-                  reduceMotion ? { scaleY: 1 } : { scaleY: timelineProgress }
-                }
-              />
-            </div>
-
-            <div className={styles.timelineList}>
-              {storyActs.map((act, idx) => (
-                <motion.article
-                  key={act.num}
-                  className={styles.timelineRow}
-                  initial={
-                    reduceMotion
-                      ? { opacity: 1, x: 0 }
-                      : { opacity: 0, x: -18 }
-                  }
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={viewportOnce}
-                  transition={
-                    reduceMotion
-                      ? { duration: 0 }
-                      : { ...inkSpring, delay: idx * 0.07 }
-                  }
-                >
-                  <span className={styles.timelineNode} aria-hidden="true">
-                    <span className={styles.timelineDiamond} />
-                  </span>
-
-                  <div className={styles.actEditorial}>
-                    <div className={styles.actEditorialTop}>
-                      <span className={styles.actBigNum} aria-hidden="true">
-                        {act.num}
-                      </span>
-                      <div className={styles.actMetaStack}>
-                        <div className={styles.actBadgeRow}>
-                          <span className={styles.actCodeStamp}>{act.act}</span>
-                          <span className={styles.actPeriodBadge}>
-                            {act.period}
-                          </span>
-                          <span className={styles.actJp}>{act.jp}</span>
-                        </div>
-                        <h4 className={styles.actHeading}>{act.title}</h4>
-                        <span className={styles.actPhaseLabel}>{act.phase}</span>
-                      </div>
-                    </div>
-                    <p className={styles.actCopy}>{act.caption}</p>
-                  </div>
-
-                  <MangaPanel
-                    wipeFrom="bottom"
-                    narration={`${act.act} // ${act.period}`}
-                    sfx={idx === 1 ? "覚醒" : undefined}
-                    variant={idx === 1 ? "night" : "paper"}
-                    delay={idx * 0.08}
-                    parallax={desktopMotion}
-                    className={styles.actVisualPanel}
-                  >
-                    <div className={styles.actVisualInner}>
-                      <ActIllustration num={act.num} />
-                    </div>
-                  </MangaPanel>
-                </motion.article>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* ================= SECTION 4 — ENGINEERING ARSENAL (4 ABILITY PANELS) ================= */}
-        <div className={styles.arsenalBlock}>
-          <div className={styles.subSectionHead}>
-            <div>
-              <span className={styles.subKicker}>
-                {"ENGINEERING ARSENAL // 能力システム"}
-              </span>
-              <h3 className={styles.subTitle}>FOUR CORE DISCIPLINES</h3>
-            </div>
-            <span className={styles.headRule} aria-hidden="true" />
-          </div>
-
-          <div className={styles.abilityGrid}>
-            {engineeringPillars.map((pillar, idx) => (
-              <motion.article
-                key={pillar.num}
-                className={styles.abilityPanel}
-                variants={panelSlamVariants}
-                initial="hidden"
-                whileInView="visible"
-                viewport={viewportOnce}
-                custom={idx * 0.06}
-              >
-                <div className={styles.abilityTop}>
-                  <span className={styles.abilityNum}>{pillar.num}</span>
-                  <div className={styles.abilityDiagramBox}>
-                    <AbilityDiagram num={pillar.num} />
-                  </div>
-                </div>
-
-                <div className={styles.abilityMeta}>
-                  <span className={styles.abilityJp}>{pillar.jp}</span>
-                  <span className={styles.abilitySpec}>{pillar.annotation}</span>
-                </div>
-
-                <h4 className={styles.abilityTitle}>{pillar.title}</h4>
-                <p className={styles.abilityStack}>{pillar.stack}</p>
-
-                <motion.ul
-                  className={styles.abilityList}
-                  variants={staggerContainerVariants}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={viewportOnce}
-                >
-                  {pillar.points.map((pt) => (
-                    <motion.li key={pt} variants={staggerLineVariants}>
-                      {pt}
-                    </motion.li>
-                  ))}
-                </motion.ul>
-              </motion.article>
-            ))}
-          </div>
-        </div>
-
-        {/* ================= SECTION 5 — THE STORY CONTINUES ================= */}
-        <motion.div
-          className={styles.closingPanel}
-          variants={panelSlamVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
-          custom={0.05}
-        >
-          <div className={styles.closingHalftone} aria-hidden="true" />
-          <div className={styles.closingCopy}>
-            <span className={styles.closingKicker}>
-              {"NEXT CHAPTER // 続く — TO BE CONTINUED"}
-            </span>
-            <h3 className={styles.closingTitle}>
-              THIS STORY IS STILL BEING WRITTEN.
-            </h3>
-            <p className={styles.closingText}>
-              Always learning. Always building. Always exploring what&apos;s
-              next.
-            </p>
-          </div>
-
-          <div className={styles.closingActions}>
-            <button
-              type="button"
-              className={styles.btnPrimary}
-              onClick={() => scrollToSection("projects")}
-            >
-              <span>EXPLORE MY PROJECTS</span>
-              <BsArrowRight />
-            </button>
-            <a
-              href={`mailto:${AUTHOR_EMAIL}`}
-              className={styles.btnSecondary}
-            >
-              <BsEnvelope />
-              <span>LET&apos;S COLLABORATE</span>
-            </a>
-          </div>
-        </motion.div>
       </div>
     </section>
   );

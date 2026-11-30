@@ -109,6 +109,51 @@ $portrait-h: min(125%, 105vw);
   }
 }
 
+.moonMotionWrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  will-change: transform, opacity;
+}
+
+.katanaLayer {
+  position: absolute;
+  top: clamp(-48px, -4vh, 0px);
+  right: clamp(20px, 6vw, 110px);
+  z-index: 1;
+  width: clamp(190px, 21vw, 310px);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.14;
+  mix-blend-mode: multiply;
+  will-change: transform, opacity;
+
+  @media (max-width: 960px) {
+    width: 165px;
+    right: -12px;
+    opacity: 0.11;
+  }
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
+.katanaImg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scrollCurtain {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 16, 16, 0) 45%, #101010 100%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
 .bloodMoon {
   position: absolute;
   left: 54%;
@@ -884,7 +929,41 @@ $portrait-h: min(125%, 105vw);
   }
 }
 
+.heroPending {
+  .katanaLayer,
+  .moonMotionWrap,
+  .portraitReveal,
+  .idBlock,
+  .tagline,
+  .markerRow,
+  .titleWord,
+  .infoHead,
+  .infoSub,
+  .actions,
+  .brandMark,
+  .tickerBand {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .heroPending {
+    .katanaLayer,
+    .moonMotionWrap,
+    .portraitReveal,
+    .idBlock,
+    .tagline,
+    .markerRow,
+    .titleWord,
+    .infoHead,
+    .infoSub,
+    .actions,
+    .brandMark,
+    .tickerBand {
+      opacity: 1;
+    }
+  }
+
   .brandLive,
   .brandLive .brandAura,
   .speedLines,

@@ -1,0 +1,461 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.disciplines {
+  position: relative;
+  width: 100%;
+  background:
+    radial-gradient(56rem 30rem at 8% 12%, rgba(229, 30, 42, 0.065), transparent 62%),
+    $night-bg;
+  color: $manga-paper;
+  padding: clamp(68px, 7.5vw, 112px) 0 clamp(76px, 8vw, 120px);
+  border-top: 1px solid rgba(243, 235, 221, 0.14);
+  overflow-x: clip;
+}
+
+.gridOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(243, 235, 221, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(243, 235, 221, 0.025) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  z-index: 0;
+}
+
+.container {
+  @include container;
+  position: relative;
+  z-index: 2;
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: clamp(32px, 4vw, 52px);
+
+  @media (max-width: 720px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+}
+
+.headerCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.kicker {
+  font-family: $font-mono;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: $accent-crimson;
+}
+
+.title {
+  font-family: $font-display;
+  font-size: clamp(2rem, 4.2vw, 3.3rem);
+  line-height: 0.96;
+  letter-spacing: 0.02em;
+  color: $manga-paper;
+  margin: 0;
+}
+
+.titleMask {
+  display: inline-block;
+  overflow: hidden;
+}
+
+.titleInner {
+  display: inline-block;
+}
+
+.subtitle {
+  font-family: $font-mono;
+  font-size: 0.71rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(243, 235, 221, 0.68);
+  margin: 4px 0 0;
+}
+
+.headRule {
+  flex: 1;
+  height: 2px;
+  margin-bottom: 10px;
+  background: linear-gradient(
+    90deg,
+    $accent-crimson 0%,
+    rgba(243, 235, 221, 0.24) 60%,
+    transparent 100%
+  );
+}
+
+/* ========== STORYTELLING SPLIT LAYOUT ========== */
+.storyLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(24px, 3.6vw, 48px);
+  align-items: start;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Desktop Pinned Stage */
+.pinnedStage {
+  position: relative;
+
+  @media (max-width: 1024px) {
+    display: none;
+  }
+}
+
+.blueprintCard {
+  background: #131317;
+  border: 1.5px solid rgba(243, 235, 221, 0.2);
+  box-shadow: 8px 8px 0 rgba(229, 30, 42, 0.78);
+  padding: clamp(20px, 2.4vw, 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.blueprintTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(243, 235, 221, 0.14);
+}
+
+.blueprintNum {
+  font-family: $font-display;
+  font-size: 3.1rem;
+  line-height: 0.85;
+  color: $accent-crimson;
+}
+
+.blueprintLabels {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  text-align: right;
+}
+
+.blueprintJp {
+  font-family: $font-jp;
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: $manga-paper;
+}
+
+.blueprintSpec {
+  font-family: $font-mono;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  color: rgba(243, 235, 221, 0.58);
+}
+
+.svgCanvas {
+  position: relative;
+  background: #0d0d10;
+  border: 1px solid rgba(243, 235, 221, 0.12);
+  padding: 12px;
+  overflow: hidden;
+}
+
+.stageSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: $manga-paper;
+}
+
+.blueprintBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.blueprintTitle {
+  font-family: $font-display;
+  font-size: clamp(1.2rem, 1.8vw, 1.55rem);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  color: $manga-paper;
+  margin: 0;
+}
+
+.stepSelector {
+  display: inline-flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.stepDot {
+  width: 32px;
+  height: 30px;
+  border: 1px solid rgba(243, 235, 221, 0.24);
+  background: transparent;
+  color: rgba(243, 235, 221, 0.7);
+  font-family: $font-mono;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $accent-crimson;
+    color: $manga-paper;
+    outline: none;
+  }
+}
+
+.stepDotActive {
+  background: $accent-crimson;
+  border-color: $accent-crimson;
+  color: $manga-paper;
+}
+
+/* ========== CARDS TRACK (1-COL STORY DESKTOP, 2x2 TABLET, 1-COL MOBILE) ========== */
+.abilityGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  @media (max-width: 1024px) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  @media (max-width: 720px) {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+.abilityPanel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  background: $manga-paper;
+  color: $ink-black;
+  border: 2.5px solid $ink-black;
+  box-shadow: 6px 6px 0 rgba(243, 235, 221, 0.14);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease;
+
+  @media (max-width: 960px) {
+    padding: 20px 18px;
+  }
+
+  @media (hover: hover) {
+    &:hover,
+    &:focus-within {
+      transform: translateY(-4px);
+      border-color: $accent-crimson;
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.35),
+        6px 6px 0 $accent-crimson;
+
+      .abilityDiagramBox {
+        border-color: rgba(229, 30, 42, 0.65);
+      }
+
+      .abilityStack {
+        color: $ink-black;
+      }
+
+      .abilityTechSep {
+        color: $accent-crimson;
+      }
+
+      .abilitySpec {
+        color: rgba(16, 16, 16, 0.74);
+      }
+    }
+  }
+}
+
+/* Intentional active state highlight only on desktop scroll-active beat */
+@media (min-width: 1025px) {
+  .panelFocused {
+    border-color: $accent-crimson;
+    box-shadow:
+      0 12px 28px rgba(0, 0, 0, 0.4),
+      6px 6px 0 $accent-crimson;
+  }
+}
+
+.abilityTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.abilityNum {
+  font-family: $font-display;
+  font-size: clamp(2.6rem, 4.4vw, 3.5rem);
+  line-height: 0.85;
+  color: $ink-black;
+  text-shadow: 2px 2px 0 rgba(16, 16, 16, 0.14);
+
+  @media (max-width: 720px) {
+    font-size: clamp(2.15rem, 9vw, 2.7rem);
+  }
+}
+
+.abilityDiagramBox {
+  display: none;
+  padding: 5px;
+  border: 1.5px solid rgba(16, 16, 16, 0.22);
+  background: #ffffff;
+  color: $ink-black;
+  flex-shrink: 0;
+  transition: border-color 0.28s ease;
+
+  // Compact SVGs visible cleanly on tablet/mobile where pinned stage is hidden
+  @media (max-width: 1024px) {
+    display: block;
+  }
+}
+
+.compactSvg {
+  width: 78px;
+  height: 54px;
+  display: block;
+  color: $ink-black;
+
+  @media (max-width: 720px) {
+    width: 68px;
+    height: 46px;
+  }
+}
+
+.abilityMeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid rgba(16, 16, 16, 0.14);
+}
+
+.abilityJp {
+  font-family: $font-jp;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: $accent-crimson;
+}
+
+.abilitySpec {
+  font-family: $font-mono;
+  font-size: 0.59rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgba(16, 16, 16, 0.5);
+  overflow-wrap: anywhere;
+  transition: color 0.28s ease;
+}
+
+.abilityHeaderGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.abilityTitle {
+  font-family: $font-display;
+  font-size: clamp(1.42rem, 2.25vw, 1.85rem);
+  line-height: 1.04;
+  letter-spacing: 0.02em;
+  color: $ink-black;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.abilityStack {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  margin: 0;
+  font-family: $font-mono;
+  font-size: 0.69rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: rgba(16, 16, 16, 0.64);
+  transition: color 0.28s ease;
+}
+
+.abilityTechToken {
+  white-space: nowrap;
+}
+
+.abilityTechSep {
+  color: rgba(16, 16, 16, 0.36);
+  transition: color 0.28s ease;
+}
+
+.abilityList {
+  list-style: square;
+  padding-left: 18px;
+  padding-top: 12px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(16, 16, 16, 0.11);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.89rem;
+  line-height: 1.58;
+  color: $ink-charcoal;
+}
+
+.abilityTerm {
+  font-weight: 700;
+  color: $ink-black;
+  text-decoration: underline;
+  text-decoration-color: rgba(229, 30, 42, 0.45);
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .abilityPanel,
+  .abilityDiagramBox,
+  .abilityStack,
+  .abilityTechSep,
+  .abilitySpec,
+  .stepDot {
+    transition: none;
+  }
+
+  .abilityPanel:hover,
+  .abilityPanel:focus-within {
+    transform: none;
+  }
+}

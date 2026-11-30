@@ -7,26 +7,59 @@ $blade-cream: #F5EBDD;
   --prox: 0;
   position: absolute;
   top: clamp(12px, 1.9vw, 28px);
-  // Positioned left of the CH.01-CH.04 spine with clean viewport breathing room
+  // Positioned left of the chapter spine with clean viewport breathing room above .container
   right: clamp(88px, 6.8vw, 112px);
-  z-index: 1;
-  // Scaled down ~7% vs prior sizing while preserving original diagonal orientation
+  z-index: 7;
   width: clamp(154px, 13.8vw, 226px);
   pointer-events: none;
   user-select: none;
 
   @media (max-width: 1023px) {
     top: 10px;
-    right: 16px;
+    right: 48px;
     width: clamp(104px, 18vw, 144px);
-    opacity: 0.3;
+    opacity: 0.56;
   }
 
   @media (max-width: 600px) {
     top: 12px;
-    right: 12px;
-    width: 94px;
-    opacity: 0.22;
+    right: 36px;
+    width: 92px;
+    opacity: 0.42;
+  }
+}
+
+.anchorSlot {
+  visibility: hidden;
+  pointer-events: none;
+  height: 1px;
+  z-index: -1;
+}
+
+.isMoved {
+  z-index: 1200;
+  opacity: 1;
+  will-change: transform;
+
+  @media (max-width: 1023px) {
+    opacity: 1;
+  }
+
+  @media (max-width: 600px) {
+    opacity: 1;
+  }
+}
+
+.isDragging {
+  z-index: 1210;
+
+  .swordTrigger {
+    cursor: grabbing;
+  }
+
+  .crimsonAura {
+    opacity: 0;
+    transform: scale(0.92);
   }
 }
 
@@ -178,26 +211,92 @@ $blade-cream: #F5EBDD;
   }
 }
 
-/* ========== CLICKABLE SWORD BUTTON & TRANSFORM PIPELINE ========== */
+/* ========== CLICKABLE / DRAGGABLE SWORD BUTTON & TRANSFORM PIPELINE ========== */
 .swordTrigger {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: block;
   width: 100%;
-  padding: 0;
+  padding: 8px;
   border: 0;
   background: transparent;
-  cursor: pointer;
+  cursor: grab;
   pointer-events: auto;
+  touch-action: none;
   outline: none;
 
   &:focus-visible .swordArtwork {
-    filter: drop-shadow(0 0 6px rgba(237, 28, 46, 0.9));
+    filter: drop-shadow(0 0 8px rgba(237, 28, 46, 0.92));
   }
+}
+
+.wieldWrap {
+  display: block;
+  width: 100%;
+  transform-origin: 46% 36%;
+  will-change: transform;
+}
+
+.playHint {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  transform: translate(-50%, 6px);
+  padding: 3px 8px;
+  background: rgba(16, 16, 16, 0.92);
+  border: 1px solid rgba(237, 28, 46, 0.72);
+  color: $blade-cream;
+  font-family: $font-mono;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 
   @media (max-width: 1023px) {
-    pointer-events: none;
-    cursor: default;
+    display: none;
+  }
+}
+
+.playHintVisible {
+  opacity: 0.94;
+  transform: translate(-50%, 0);
+}
+
+.dockBtn {
+  position: absolute;
+  left: 50%;
+  bottom: -22px;
+  z-index: 4;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  background: rgba(16, 16, 16, 0.94);
+  border: 1px solid rgba(237, 28, 46, 0.85);
+  box-shadow: 3px 3px 0 $blade-crimson;
+  color: $blade-cream;
+  font-family: $font-mono;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: $blade-crimson;
+    color: $blade-cream;
+    box-shadow: 4px 4px 0 $blade-cream;
+    transform: translate(-50%, -1px);
+    outline: none;
   }
 }
 
@@ -448,12 +547,11 @@ $blade-cream: #F5EBDD;
   }
 }
 
-// Compact manga sound-effect panel: black bg, cream border, crimson offset shadow
-// Positioned cleanly near the upper-right hilt clear of vertical Japanese text & CH spine
+// Compact manga sound-effect panel anchored cleanly left of hilt, clear of vertical JP text & spine
 .slashSfxPanel {
   position: absolute;
-  left: 52%;
-  top: 6%;
+  left: -30%;
+  top: 10%;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -462,11 +560,16 @@ $blade-cream: #F5EBDD;
   background: $night-bg;
   border: 2px solid $blade-cream;
   box-shadow: 4px 4px 0 $blade-crimson;
-  animation: sfxPanelFade 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: sfxPanelFade 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 
   @media (max-width: 1023px) {
     display: none;
   }
+}
+
+.sfxRight {
+  left: auto;
+  right: -22%;
 }
 
 .sfxKanji {
@@ -490,8 +593,8 @@ $blade-cream: #F5EBDD;
 
 @keyframes sfxPanelFade {
   0% {
-    transform: translate3d(10px, 8px, 0) scale(0.75) rotate(-5deg);
-    opacity: 0;
+    transform: translate3d(8px, 6px, 0) scale(0.84) rotate(-5deg);
+    opacity: 0.7;
   }
   22% {
     transform: translate3d(0, 0, 0) scale(1.06) rotate(-2deg);
@@ -522,7 +625,8 @@ $blade-cream: #F5EBDD;
   .surgeShockwave,
   .surgeBurstField,
   .bladeSurgeMask,
-  .slashFxLayer {
+  .slashFxLayer,
+  .playHint {
     display: none;
   }
 }
