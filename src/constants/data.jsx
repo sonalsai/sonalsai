@@ -842,12 +842,11 @@ export const dossierEntries = [
     period: "WEB · AI · ANDROID",
     highlight: "15+ Personal Builds",
     projects: [
-      { id: "devdesk", name: "DevDesk" },
-      { id: "swiftdrop-web", name: "SwiftDrop Web" },
       { id: "xlernz", name: "Xlernz" },
+      { id: "gamehub", name: "GameHub" },
       { id: "gitquest", name: "GitQuest" },
-      { id: "mangamojo", name: "MangaMojo" },
-      { id: "myusiq", name: "MyUsiq" },
+      { id: "devlab", name: "DevLab" },
+      { id: "swiftdrop", name: "SwiftDrop" },
     ],
   },
   {

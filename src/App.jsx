@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { Suspense, lazy, useEffect, useState, useCallback } from "react";
 import PropTypes from "prop-types";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
@@ -18,6 +18,7 @@ import { ScrollTrigger } from "./utils/editorialMotion";
 import { useDocumentMeta } from "./hooks/useDocumentMeta";
 
 const DOMAIN_SESSION_KEY = "sonalsai-domain-intro-seen";
+const MangaThreeStage = lazy(() => import("./components/MangaThreeStage/MangaThreeStage"));
 
 const LandingPage = ({
   showDomain,
@@ -155,6 +156,9 @@ function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <Suspense fallback={null}>
+        <MangaThreeStage />
+      </Suspense>
       <EditorialCursor />
       <Routes>
         <Route

@@ -328,7 +328,7 @@ const GitHubContributions = () => {
             </span>
           </div>
           <h4 id="github-telemetry-heading" className={styles.moduleTitle}>
-            GITHUB CONTRIBUTION LOG
+            GITHUB CONTRIBUTION ARCHIVE
           </h4>
         </div>
 
