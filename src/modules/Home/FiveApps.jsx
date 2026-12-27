@@ -127,8 +127,8 @@ const FiveApps = () => {
               </button>
             </div>
           )}
-          {!flat && !prefersStill && (
-            <div className={styles.pill}>
+          {!flat && (
+            <div className={`${styles.pill} ${styles.motion}`}>
               <button type="button" onClick={() => setPaused(!paused)}>
                 {paused ? "Play motion" : "Pause motion"}
               </button>
@@ -146,7 +146,7 @@ const FiveApps = () => {
                 Open {app.name}
               </a>
               <Link className="btn" to={`/projects/${app.slug}`}>
-                How it’s built
+                How {app.name} is built
               </Link>
               {app.codeUrl && (
                 <a className="btn" href={app.codeUrl}>

@@ -16,7 +16,7 @@ npm run dev
 | Command | What it does |
 |---|---|
 | `npm run dev` | Local site, including the GitHub activity feed |
-| `npm run build` | Builds the site into `dist/` |
+| `npm run build` | Builds the site into `dist/`, with the finished HTML of every page |
 | `npm run preview` | Shows that build, without the activity feed |
 | `npm run lint` | Checks the code style |
 | `npm test` | Tests the scroll positions and the activity feed |
@@ -33,6 +33,8 @@ For the contribution calendar, copy `.env.example` to `.env.local` and add a Git
 | `src/modules/ProjectPage/` | The page for each app, and the "Nothing here" page |
 | `src/modules/GitHubActivity/` | The contribution calendar |
 | `src/scene/` | The 3D: `models.js` builds the models, `fiveModels.js` arranges them, `stage.js` draws |
+| `src/components/Seo/`, `src/constants/schema.js` | What Google and link previews read: titles, descriptions, addresses, structured data |
+| `scripts/prerender.jsx` | The last build step. Writes the HTML of each page, and stops the build if one comes out empty |
 | `api/`, `server/` | The Vercel function that asks GitHub, so the token never reaches the browser |
 | `public/` | Pictures, icons, font and CV. **Everything here goes on the public website** |
 | `docs/images/` | The pictures in the GitHub profile README |
@@ -62,4 +64,4 @@ For the contribution calendar, copy `.env.example` to `.env.local` and add a Git
 
 ## Going live
 
-Vercel publishes `main`. `vercel.json` sends every address except `/api/` to the app, so project pages can be opened directly.
+Vercel publishes `main`. The build writes one HTML file per page, so they can all be opened directly. Any other address gets `404.html`. `vercel.json` holds the redirects from old addresses.

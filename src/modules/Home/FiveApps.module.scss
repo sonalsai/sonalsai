@@ -163,6 +163,12 @@
   place-items: center;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .motion {
+    display: none; // nothing moves, so there is nothing to pause
+  }
+}
+
 @media (max-width: 1100px) {
   .pill button {
     padding: 0 12px;

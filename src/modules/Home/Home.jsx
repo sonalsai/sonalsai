@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
+import Seo from "../../components/Seo/Seo";
 import TopBar from "../../components/TopBar/TopBar";
+import { profile } from "../../constants/schema";
 import { CV, EMAIL, GITHUB, LINKEDIN, WORKS, apps, findApp, history, skills } from "../../constants/site";
-import { useDocumentMeta } from "../../hooks/useDocumentMeta";
 import { prefersStill, scrollTopFor } from "../../utils/scroll";
 import GitHubActivity from "../GitHubActivity/GitHubActivity";
 import FiveApps from "./FiveApps";
@@ -39,15 +40,15 @@ const useHashScroll = () => {
 
 const Home = () => {
   useHashScroll();
-  useDocumentMeta({
-    title: "Sonal Sai — Full Stack Software Engineer",
-    description:
-      "Full-stack software engineer building scalable React 19, TypeScript, Python, and real-time web applications alongside DevSecOps and Android projects.",
-    path: "/",
-  });
 
   return (
     <>
+      <Seo
+        title="Sonal Sai — Full Stack Software Engineer in Kerala, India"
+        description="Sonal Sai is a full-stack software engineer in Kerala, India. React, TypeScript, Python and five live apps: Xlernz, GameHub, GitQuest, DevLab and SwiftDrop."
+        path="/"
+        data={profile}
+      />
       <div className={styles.bar}>
         <TopBar />
       </div>

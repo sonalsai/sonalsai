@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
+import Seo from "../../components/Seo/Seo";
 import TopBar from "../../components/TopBar/TopBar";
 import { projects } from "../../constants/projects";
+import { projectSchema } from "../../constants/schema";
 import { BASE_GROUND, accessRequest, apps, findApp } from "../../constants/site";
-import { useDocumentMeta } from "../../hooks/useDocumentMeta";
 import { useGround } from "../../hooks/useGround";
 import styles from "./ProjectPage.module.scss";
 
@@ -56,13 +57,9 @@ const Model = ({ station }) => {
 
 const Missing = () => {
   useGround(BASE_GROUND);
-  useDocumentMeta({
-    title: "Page not found — Sonal Sai",
-    description: "There is no page at this address.",
-    path: "/",
-  });
   return (
     <>
+      <Seo title="Page not found — Sonal Sai" description="There is no page at this address." />
       <TopBar />
       <main className={styles.head}>
         <h1>Nothing here</h1>
@@ -84,17 +81,18 @@ const Project = ({ index }) => {
   const [firstShot, ...otherShots] = project.visuals;
 
   useGround(app.ground);
-  useDocumentMeta({
-    title: `${app.name}, built by Sonal Sai`,
-    description: project.description,
-    path: `/projects/${app.slug}`,
-  });
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [app.slug]);
 
   return (
     <>
+      <Seo
+        title={`${app.name}: ${app.search} — Sonal Sai`}
+        description={project.description}
+        path={`/projects/${app.slug}`}
+        data={projectSchema(app, project)}
+      />
       <TopBar />
       <main>
         <div className={styles.head}>

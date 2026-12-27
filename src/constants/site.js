@@ -1,3 +1,4 @@
+export const SITE_URL = "https://sonalsai.vercel.app";
 export const EMAIL = "sonalsai777@gmail.com";
 export const WORKS = "https://sonalsai-works.vercel.app";
 export const GITHUB = "https://github.com/sonalsai";
@@ -7,13 +8,18 @@ export const CV = "/SonalSai_Full_Stack_Developer_Resume.pdf";
 /** The page colour while no app is chosen. Each app brings its own. */
 export const BASE_GROUND = "#e9edf0";
 
-/** In the order the 3D models stand (see scene/models.js). No codeUrl means the code is private. */
+/**
+ * In the order the 3D models stand (see scene/models.js). No codeUrl means the code is private.
+ * `search` follows the name in the page title: keep the two under 46 letters, or Google cuts them off.
+ */
 export const apps = [
   {
     slug: "xlernz",
     aliases: [],
     name: "Xlernz",
     tagline: "Learn the core of software engineering.",
+    search: "Learn software engineering basics",
+    category: "EducationalApplication",
     ground: "#8fdcbd",
     says: "A place for developers to strengthen their fundamentals: read, check yourself, pass, collect the badge.",
     about:
@@ -25,6 +31,8 @@ export const apps = [
     aliases: [],
     name: "GameHub",
     tagline: "Four multiplayer games, live in one room.",
+    search: "Multiplayer party games online",
+    category: "GameApplication",
     ground: "#ff9d8f",
     says: "Four games for friends in one room, live: Who Am I?, Mafia, Bingo and Rock Paper Scissors.",
     about:
@@ -36,6 +44,8 @@ export const apps = [
     aliases: [],
     name: "GitQuest",
     tagline: "Learn Git through real practice.",
+    search: "Learn Git through real practice",
+    category: "EducationalApplication",
     ground: "#ffc07a",
     says: "Learn Git by doing it. Type a real command and watch the branches move.",
     about:
@@ -47,6 +57,9 @@ export const apps = [
     aliases: ["devdesk"],
     name: "DevLab",
     tagline: "A workbench for developers that keeps everything in your browser.",
+    search: "API testing tool in your browser",
+    category: "DeveloperApplication",
+    alternateName: "DevDesk",
     ground: "#a3c1ff",
     says: "A workbench for testing APIs that runs entirely in the browser.",
     about:
@@ -59,6 +72,8 @@ export const apps = [
     aliases: ["swiftdrop-web"],
     name: "SwiftDrop",
     tagline: "Send files straight from one browser to another.",
+    search: "Browser-to-browser file sharing",
+    category: "UtilitiesApplication",
     ground: "#ffdd66",
     says: "Send a file straight from one device to another. Share a six-digit code and it goes.",
     about: "Files cross in 16 KB pieces and never sit on a server. Built with WebRTC.",

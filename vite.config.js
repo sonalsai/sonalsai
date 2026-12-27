@@ -19,7 +19,8 @@ const localApi = (mode) => ({
 })
 
 // https://vite.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode, isSsrBuild }) => ({
   plugins: [react(), localApi(mode)],
+  build: { copyPublicDir: !isSsrBuild }, // the second build only makes scripts/prerender.jsx runnable
   css: { preprocessorOptions: { scss: { api: 'modern-compiler' } } },
 }))
