@@ -1,12 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
   <url>
     <loc>https://sonalsai.vercel.app/</loc>
   </url>
-
   <url>
-    <loc>https://sonalsai.vercel.app/about</loc>
+    <loc>https://sonalsai.vercel.app/projects/xlernz</loc>
   </url>
-
+  <url>
+    <loc>https://sonalsai.vercel.app/projects/gamehub</loc>
+  </url>
+  <url>
+    <loc>https://sonalsai.vercel.app/projects/gitquest</loc>
+  </url>
+  <url>
+    <loc>https://sonalsai.vercel.app/projects/devlab</loc>
+  </url>
+  <url>
+    <loc>https://sonalsai.vercel.app/projects/swiftdrop</loc>
+  </url>
 </urlset>

@@ -1,28 +1,124 @@
-@use "variables" as *;
-@use "reset";
-
-body {
-  background-color: $manga-paper;
-  color: $ink-black;
-  -webkit-tap-highlight-color: transparent;
+@font-face {
+  font-family: "Gabarito";
+  src: url("/fonts/gabarito.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
 }
 
 :root {
-  --accent: #{$accent-crimson};
-  --accent-rgb: 229, 30, 42;
-  --text-primary: #{$ink-black};
-  --text-secondary: #{$ink-muted};
-  --bg-primary: #{$manga-paper};
-  --bg-night: #{$night-bg};
+  --ground: #e9edf0; // the page colour; an app's own colour replaces it (see hooks/useGround.js)
+  --pale: #e9edf0;
+  --ink: #1b2126;
+  --ink-soft: #38424a;
+  --sheet: #fff;
+  --edge: clamp(20px, 6vw, 96px);
+  --land: cubic-bezier(0.22, 1, 0.36, 1); // comes to rest like something set down on a table
 }
 
-/* Reusable manga display utility */
-.manga-jp-tag {
-  font-family: $font-jp;
-  letter-spacing: 0.12em;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 18px/1.5 "Gabarito", "Trebuchet MS", system-ui, sans-serif;
+  font-size-adjust: from-font; // keeps lines the same length while the font loads
+  overflow-x: clip;
+  transition: background-color 0.7s var(--land);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
   font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  text-wrap: balance;
 }
 
-.manga-mono {
-  font-family: $font-mono;
+p,
+dd,
+li {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+
+button {
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+img {
+  display: block;
+  height: auto;
+  max-width: 100%;
+}
+
+:focus-visible {
+  border-radius: 6px;
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--ink);
+  color: #fff;
+}
+
+// Buttons and links that look like buttons, shared by every page.
+.btn {
+  align-items: center;
+  background: none;
+  border: 2px solid var(--ink);
+  border-radius: 99px;
+  color: var(--ink);
+  display: inline-flex;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.1;
+  min-height: 48px;
+  padding: 0 22px;
+  text-decoration: none;
+  transition: background-color 0.14s, color 0.14s, transform 0.14s;
+
+  &:focus-visible {
+    border-radius: 99px;
+  }
+
+  &:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &.full {
+    background: var(--ink);
+    color: #fff;
+
+    &:hover {
+      background: var(--ink-soft);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

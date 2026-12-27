@@ -4,8 +4,8 @@
   "description": "Sonal Sai is a frontend-focused full stack developer in Thrissur, Kerala, building accessible React interfaces and real-time applications with Node.js, Python, and WebSockets.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#e9edf0",
+  "theme_color": "#e9edf0",
   "orientation": "portrait-primary",
   "icons": [
     {
