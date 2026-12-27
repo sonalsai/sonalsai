@@ -4,7 +4,7 @@ The code behind [sonalsai.vercel.app](https://sonalsai.vercel.app): five apps sh
 
 Built with React 19, Vite, Three.js and SCSS modules, and hosted on Vercel.
 
-> This file is in `docs/` on purpose. The repository has the same name as the GitHub account, so a README in the top folder would appear on the GitHub profile.
+> Looking for the README in the top folder? That one is my GitHub profile page, because this repository has the same name as my account. This guide is about the code.
 
 ## Run it
 
@@ -35,6 +35,7 @@ For the contribution calendar, copy `.env.example` to `.env.local` and add a Git
 | `src/scene/` | The 3D: `models.js` builds the models, `fiveModels.js` arranges them, `stage.js` draws |
 | `api/`, `server/` | The Vercel function that asks GitHub, so the token never reaches the browser |
 | `public/` | Pictures, icons, font and CV. **Everything here goes on the public website** |
+| `docs/images/` | The pictures in the GitHub profile README |
 
 ## Common changes
 
@@ -50,7 +51,7 @@ For the contribution calendar, copy `.env.example` to `.env.local` and add a Git
 3. For a sixth app, also update `COUNT`, `REST_TURN` and `places` in `src/scene/fiveModels.js`, the height of `.show` in `FiveApps.module.scss`, and the words "five apps".
 4. Add its address to `public/sitemap.xml`.
 
-**Pictures of the site:** `public/five-models.webp` (shown when 3D is not available), `public/all-work.webp` and `public/og-image.jpg` (shown when a link is shared) are screenshots. Take new ones when the design changes.
+**Pictures of the site:** `public/five-models.webp` (shown when 3D is not available), `public/all-work.webp` and `public/og-image.jpg` (shown when a link is shared) are screenshots, and so are the pictures in `docs/images/`. Take new ones when the design changes.
 
 ## Keep it this way
 
