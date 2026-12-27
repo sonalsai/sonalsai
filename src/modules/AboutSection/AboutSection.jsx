@@ -3,14 +3,23 @@ import PropTypes from "prop-types";
 import {
   profileSummary,
   dossierEntries,
+  projects as projectRecords,
 } from "../../constants/data";
 import { scrollToSection } from "../../utils/scrollToSection";
 import LivingBlade from "./LivingBlade";
 import GitHubContributions from "./GitHubContributions";
+import {
+  DiplomaSealInsignia,
+  EducationBlueprintIllustration,
+  ExperienceIllustration,
+  KeralaMapIllustration,
+  ProjectArchiveInsignia,
+} from "./DossierIllustration";
 import { prefersReducedMotion } from "../../utils/mangaMotion";
 import {
   clipMaskWipe,
   depthParallax,
+  animateSvgStrokes,
   gsap,
   revealMaskedText,
   useEditorialScope,
@@ -22,6 +31,27 @@ const PORTRAIT_VB_W = 900;
 const PORTRAIT_VB_H = 1260;
 const TRAIL_LIFETIME_MS = 1350;
 const TRAIL_MAX_SEGMENTS = 140;
+
+const DOSSIER_STORY_TITLES = {
+  "01": { title: "THE PROFESSIONAL JOURNEY", stamp: "WORK LOG" },
+  "02": { title: "ROOTS & ORIGIN", stamp: "HOME BASE" },
+  "03": { title: "THE CREATION ARCHIVE", stamp: "PERSONAL INDEX" },
+  "04": { title: "THE LEARNING ARC", stamp: "ACADEMIC LOG" },
+};
+
+const ARCHIVE_META_BY_ID = {
+  xlernz: { number: "01", thumb: "/projects/xlernz-live.png" },
+  gamehub: { number: "02", thumb: "/projects/gamehub-stage.png" },
+  gitquest: { number: "03", thumb: "/projects/gitquest-ui.png" },
+  devlab: { number: "04", thumb: "/projects/devlab-api.png" },
+  swiftdrop: { number: "05", thumb: "/projects/swiftdrop-live.png" },
+};
+
+const EDUCATION_ARC_STEPS = [
+  { year: "2021", stage: "FOUNDATION", detail: "Entry · Core Computing", active: false },
+  { year: "2022–23", stage: "SYSTEMS ARC", detail: "DSA · DBMS · Web", active: false },
+  { year: "2024", stage: "CONFERRED", detail: "Diploma · 7.8 CGPA", active: true },
+];
 
 const ATMOSPHERE_PARTICLES = [
   { id: "p1", left: "8%", top: "18%", size: 2, duration: 15, delay: 0, tone: "ivory" },
@@ -170,7 +200,7 @@ const AboutSection = () => {
     if (reduced) {
       gsap.set(
         scope.querySelectorAll(
-          "[data-about-portrait], [data-about-strike], [data-about-word], [data-about-fade], [data-dossier-cell]"
+          "[data-about-portrait], [data-about-strike], [data-about-word], [data-about-fade], [data-dossier-tilt], [data-dossier-grid], [data-dossier-cell], [data-dossier-copy], [data-dossier-clip], [data-red-draw]"
         ),
         { clearProps: "all", opacity: 1 }
       );
@@ -315,9 +345,14 @@ const AboutSection = () => {
       );
     }
 
-    // 4. Databook Cells Entrance + Divider Draw + Live Number Count-ups
-    const dossierGrid = scope.querySelector("[data-dossier-grid]");
+    // 4. Databook 3D scroll spread, clipping wipes, SVG strokes, red annotations & pointer tilt
+    const dossierStage = scope.querySelector("[data-dossier-stage]");
+    const dossierTilt = scope.querySelector("[data-dossier-tilt]");
+    const dossierPanels = scope.querySelector("[data-dossier-grid]");
+    const dossierGrid = dossierPanels?.querySelector(`.${styles.dossierGrid}`);
     const dossierRule = scope.querySelector("[data-dossier-rule]");
+    const wideDesktop = desktop && window.innerWidth > 1200;
+
     if (dossierRule) {
       gsap.fromTo(
         dossierRule,
@@ -331,21 +366,183 @@ const AboutSection = () => {
       );
     }
 
-    const cells = scope.querySelectorAll("[data-dossier-cell]");
-    if (cells.length) {
-      gsap.fromTo(
-        cells,
-        { opacity: 0, y: 24 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.58,
-          stagger: 0.08,
-          ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: { trigger: dossierGrid, start: "top 82%", once: true },
+    // Follow the editorial reading order, which differs from the stored entry order.
+    const cells = ["01", "02", "04", "03"]
+      .map((code) => scope.querySelector(`.${styles[`dossierCell${code}`]}`))
+      .filter(Boolean);
+    if (dossierPanels) {
+      const activePanel = {
+        scale: 1.01,
+        y: -4,
+        z: 0,
+        opacity: 1,
+        filter: "grayscale(0) brightness(1)",
+      };
+      const restingPanel = {
+        scale: 1,
+        y: 0,
+        z: 0,
+        opacity: 0.72,
+        filter: "grayscale(0.3) brightness(0.82)",
+      };
+      if (cells.length) {
+        gsap.set(cells, { transformPerspective: 1450, transformOrigin: "50% 50%", ...restingPanel });
+        gsap.set(cells[0], activePanel);
+        cells.forEach((cell, index) => {
+          cell.dataset.panelActive = index === 0 ? "true" : "false";
+        });
+      }
+
+      const chapterTimeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: dossierPanels,
+          start: wideDesktop ? "top 82%" : "top 94%",
+          end: "bottom 18%",
+          scrub: 0.65,
+        },
+      });
+      chapterTimeline.to({}, { duration: 4 });
+      dossierPanels.setAttribute("data-three-active", "0");
+      if (cells.length > 1) {
+        cells.slice(1).forEach((cell, index) => {
+          const step = index + 1;
+          chapterTimeline.to(cells[index], { ...restingPanel, duration: 0.38, ease: "power2.inOut" }, step - 0.2);
+          chapterTimeline.to(cell, { ...activePanel, duration: 0.38, ease: "power2.inOut" }, step - 0.2);
+        });
+      }
+      chapterTimeline.eventCallback("onUpdate", () => {
+        const active = Math.min(3, Math.floor(chapterTimeline.progress() * 4));
+        dossierPanels.setAttribute("data-three-active", String(active));
+        cells.forEach((cell, index) => {
+          cell.dataset.panelActive = index === active ? "true" : "false";
+        });
+      });
+    }
+
+    if (dossierGrid && cells.length) {
+      cells.forEach((cell) => {
+        const copy = cell.querySelectorAll("[data-dossier-copy]");
+        if (copy.length) {
+          gsap.fromTo(
+            copy,
+            { opacity: 0, y: 12 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.54,
+              stagger: 0.045,
+              ease: "power3.out",
+              clearProps: "transform",
+              scrollTrigger: { trigger: cell, start: "top 86%", once: true },
+            }
+          );
         }
-      );
+
+        const redLines = cell.querySelectorAll("[data-red-draw]");
+        if (redLines.length) {
+          gsap.fromTo(
+            redLines,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              duration: 0.65,
+              stagger: 0.08,
+              ease: "power3.out",
+              clearProps: "transform",
+              scrollTrigger: { trigger: cell, start: "top 84%", once: true },
+            }
+          );
+        }
+
+        const clipTargets = cell.querySelectorAll("[data-dossier-clip]");
+        clipTargets.forEach((clipTarget, idx) => {
+          const dir = clipTarget.getAttribute("data-dossier-clip") || "bottom";
+          clipMaskWipe(clipTarget, {
+            direction: dir,
+            trigger: cell,
+            start: "top 84%",
+            duration: 0.78,
+            delay: idx * 0.04,
+            scaleFrom: 1.05,
+          });
+        });
+
+        const strokePaths = cell.querySelectorAll(
+          `.${styles.sceneBack} path, .${styles.sceneInk} path, .${styles.sceneRed} path, .${styles.sceneRed} polygon`
+        );
+        if (strokePaths.length) {
+          animateSvgStrokes(strokePaths, {
+            trigger: cell,
+            start: "top 84%",
+            scrub: false,
+            stagger: 0.014,
+            duration: 0.72,
+          });
+        }
+
+        if (parallaxScale > 0) {
+          cell.querySelectorAll("[data-scene-parallax]").forEach((layer) => {
+            const depth = layer.getAttribute("data-scene-parallax") === "back" ? -12 : 10;
+            depthParallax(layer, {
+              trigger: cell,
+              fromY: -depth * parallaxScale,
+              toY: depth * parallaxScale,
+              scrub: 0.75,
+            });
+          });
+        }
+      });
+    }
+
+    let cleanupDossierTilt = null;
+    if (desktop && window.matchMedia("(pointer: fine)").matches && dossierStage && dossierTilt) {
+      gsap.set(dossierTilt, {
+        transformPerspective: 1450,
+        rotationX: 0,
+        rotationY: 0,
+        z: 0,
+      });
+
+      const onDossierMove = (e) => {
+        const rect = dossierStage.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+
+        gsap.to(dossierTilt, {
+          rotationX: ny * -1.5,
+          rotationY: nx * 2,
+          z: 0,
+          duration: 0.34,
+          ease: "power3.out",
+          overwrite: "auto",
+        });
+
+        const cell =
+          e.target instanceof Element ? e.target.closest("[data-dossier-cell]") : null;
+        if (cell) {
+          const cr = cell.getBoundingClientRect();
+          cell.style.setProperty("--mx", `${(e.clientX - cr.left).toFixed(1)}px`);
+          cell.style.setProperty("--my", `${(e.clientY - cr.top).toFixed(1)}px`);
+        }
+      };
+
+      const onDossierLeave = () => {
+        gsap.to(dossierTilt, {
+          rotationX: 0,
+          rotationY: 0,
+          z: 0,
+          duration: 0.42,
+          ease: "power3.out",
+          overwrite: "auto",
+        });
+      };
+
+      dossierStage.addEventListener("pointermove", onDossierMove, { passive: true });
+      dossierStage.addEventListener("pointerleave", onDossierLeave, { passive: true });
+      cleanupDossierTilt = () => {
+        dossierStage.removeEventListener("pointermove", onDossierMove);
+        dossierStage.removeEventListener("pointerleave", onDossierLeave);
+      };
     }
 
     scope.querySelectorAll("[data-count-target]").forEach((el) => {
@@ -359,8 +556,8 @@ const AboutSection = () => {
         duration: 1.05,
         ease: "power2.out",
         scrollTrigger: {
-          trigger: dossierGrid || el,
-          start: "top 82%",
+          trigger: el.closest("[data-dossier-cell]") || dossierGrid || el,
+          start: "top 84%",
           once: true,
         },
         onUpdate: () => {
@@ -378,6 +575,7 @@ const AboutSection = () => {
 
     return () => {
       cleanupPointer?.();
+      cleanupDossierTilt?.();
     };
   }, []);
 
@@ -507,6 +705,225 @@ const AboutSection = () => {
       ? `project-${projectId}`
       : "projects";
     scrollToSection(targetId);
+  };
+
+  const renderDossierHeader = (entry) => {
+    const meta = DOSSIER_STORY_TITLES[entry.code] || { title: entry.label, stamp: "" };
+    return (
+      <>
+        <div className={styles.cellTop} data-dossier-copy>
+          <span className={styles.cellCode}>{`${entry.code} // ${entry.jp}`}</span>
+          <span className={styles.cellLabel}>{meta.stamp}</span>
+        </div>
+        <h4 className={styles.cellStoryTitle} data-dossier-copy>
+          <span className={styles.chapterNumber} aria-hidden="true">
+            {entry.code}
+          </span>
+          <span className={styles.cellTitleText}>{meta.title}</span>
+        </h4>
+      </>
+    );
+  };
+
+  const renderDossierPanelContent = (entry) => {
+    if (entry.code === "01") {
+      return (
+        <div className={styles.expSplitLayout}>
+          <div className={styles.expCopyCol}>
+            {renderDossierHeader(entry)}
+            <span className={styles.redDrawLongRule} data-red-draw aria-hidden="true" />
+            <div className={styles.cellBody}>
+              <div className={styles.cellMetaBar} data-dossier-copy>
+                {entry.period && (
+                  <span className={styles.cellPeriodBadge}>{entry.period}</span>
+                )}
+                <span className={styles.cellStatusNote}>{"現在稼働中 // ACTIVE"}</span>
+              </div>
+              <p className={styles.cellHighlight} data-dossier-copy>
+                {renderCountTokens(entry.highlight)}
+              </p>
+              {entry.meta && (
+                <p className={styles.cellMetaText} data-dossier-copy>
+                  {entry.meta}
+                </p>
+              )}
+            </div>
+            <div className={styles.expFooterNotes} data-dossier-copy aria-hidden="true">
+              <span className={styles.expMarginTag}>{"ROLE // FULL STACK"}</span>
+              <span className={styles.expMarginTag}>{"MODE // PRODUCTION"}</span>
+            </div>
+          </div>
+
+          <div className={styles.expArtCol} data-dossier-clip="diagonal">
+            <span className={styles.expDateStamp} aria-hidden="true">
+              {"2024.06 → NOW"}
+            </span>
+            <ExperienceIllustration />
+            <span className={styles.sceneAnnotation} aria-hidden="true">
+              {"作業中 // ACT II"}
+            </span>
+          </div>
+        </div>
+      );
+    }
+
+    if (entry.code === "02") {
+      return (
+        <div className={styles.locLayout}>
+          <div className={styles.locMapBackdrop} data-dossier-clip="right">
+            <KeralaMapIllustration />
+          </div>
+          <div className={styles.locCopyForeground}>
+            {renderDossierHeader(entry)}
+            <div className={styles.cellBody}>
+              <div className={styles.redAnnotationRow} data-dossier-copy>
+                <span className={styles.redDrawRule} data-red-draw aria-hidden="true" />
+                {entry.period && (
+                  <span className={styles.cellPeriodBadge}>{entry.period}</span>
+                )}
+              </div>
+              <p className={styles.cellHighlight} data-dossier-copy>
+                {renderCountTokens(entry.highlight)}
+              </p>
+              {entry.meta && (
+                <p className={styles.cellMetaText} data-dossier-copy>
+                  {entry.meta}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (entry.code === "03") {
+      return (
+        <div className={styles.projLayout}>
+          <div className={styles.projHeaderGrid}>
+            <div>{renderDossierHeader(entry)}</div>
+            <div className={styles.projStatCluster} data-dossier-copy>
+              {entry.period && (
+                <span className={styles.cellPeriodBadge}>{entry.period}</span>
+              )}
+              <p className={styles.cellHighlight}>{renderCountTokens(entry.highlight)}</p>
+            </div>
+          </div>
+
+          <span className={styles.redDrawLongRule} data-red-draw aria-hidden="true" />
+
+          {entry.projects && (
+            <div className={styles.archiveIndexWrap}>
+              <div
+                className={styles.dossierProjectList}
+                aria-label="Personal projects"
+              >
+                {entry.projects.map((proj) => {
+                  const meta = ARCHIVE_META_BY_ID[proj.id];
+                  const record = projectRecords.find(
+                    (project) => project.id === proj.id || project.aliasIds?.includes(proj.id)
+                  );
+                  return (
+                    <button
+                      key={proj.id}
+                      type="button"
+                      className={styles.archiveItemCard}
+                      onClick={() => handleProjectSelect(proj.id)}
+                      aria-label={`Jump to ${proj.name} project`}
+                      data-dossier-copy
+                    >
+                      <span
+                        className={styles.archiveThumbFrame}
+                        data-dossier-clip="left"
+                      >
+                        <img
+                          src={meta.thumb}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          draggable={false}
+                          className={styles.archiveThumbImg}
+                        />
+                        <span className={styles.archiveCornerInsignia} aria-hidden="true">
+                          <ProjectArchiveInsignia projectId={proj.id} />
+                        </span>
+                      </span>
+                      <span className={styles.archiveMetaCol}>
+                        <span className={styles.archiveCodeTag}>{meta.number} / FEATURED</span>
+                        <span className={styles.archiveProjectName}>{record?.shortName || proj.name}</span>
+                        <span className={styles.archiveSubRole}>{record?.category || "PROJECT"}</span>
+                      </span>
+                      <span className={styles.chipArrow} aria-hidden="true">
+                        ↗
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    return (
+      <div className={styles.eduLayout}>
+        <div className={styles.eduBlueprintLayer} data-dossier-clip="bottom">
+          <EducationBlueprintIllustration />
+        </div>
+
+        <div className={styles.eduHeaderRow}>
+          <div className={styles.eduHeadCopy}>
+            {renderDossierHeader(entry)}
+            <div className={styles.cellBody}>
+              <div className={styles.cellMetaBar} data-dossier-copy>
+                <span className={styles.redDrawRule} data-red-draw aria-hidden="true" />
+                {entry.period && (
+                  <span className={styles.cellPeriodBadge}>{entry.period}</span>
+                )}
+                {entry.badge && (
+                  <span className={styles.cellIdBadge}>{renderCountTokens(entry.badge)}</span>
+                )}
+              </div>
+              <p className={styles.cellHighlight} data-dossier-copy>
+                {renderCountTokens(entry.highlight)}
+              </p>
+              {entry.meta && (
+                <p className={styles.cellMetaText} data-dossier-copy>
+                  {entry.meta}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className={styles.eduSealWrap} data-dossier-copy>
+            <DiplomaSealInsignia />
+          </div>
+        </div>
+
+        <div className={styles.eduTimelineWrap} data-dossier-copy>
+          <div className={styles.eduTimelineHeader}>
+            <span className={styles.eduTimelineLabel}>{"ACADEMIC TIMELINE // 修学履歴"}</span>
+            <span className={styles.eduTimelineLabel}>{"THRISSUR · 2021 → 2024"}</span>
+          </div>
+          <div className={styles.eduTimelineRail}>
+            <span className={styles.eduTimelineLine} data-red-draw aria-hidden="true" />
+            {EDUCATION_ARC_STEPS.map((step) => (
+              <div key={step.year} className={styles.eduStep}>
+                <span
+                  className={`${styles.eduStepDot} ${
+                    step.active ? styles.eduStepDotActive : ""
+                  }`}
+                  aria-hidden="true"
+                />
+                <span className={styles.eduStepYear}>{step.year}</span>
+                <span className={styles.eduStepStage}>{step.stage}</span>
+                <span className={styles.eduStepDetail}>{step.detail}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
   };
 
   const desktopMotion = !reduceMotion && !isMobileView;
@@ -758,9 +1175,9 @@ const AboutSection = () => {
           <div className={styles.subSectionHead}>
             <div>
               <span className={styles.subKicker}>
-                {"CHARACTER DOSSIER // キャラクターデータ"}
+                {"CHARACTER FILE 001 // SONAL SAI"}
               </span>
-              <h3 className={styles.subTitle}>DATABOOK RECORD</h3>
+              <h3 className={styles.subTitle}>FOUR FRAMES. ONE STORY.</h3>
             </div>
             <span
               className={styles.headRule}
@@ -769,62 +1186,24 @@ const AboutSection = () => {
             />
           </div>
 
-          <dl className={styles.dossierGrid} data-dossier-grid>
-            {dossierEntries.map((entry) => (
-              <div
-                key={entry.code}
-                className={styles.dossierCell}
-                data-dossier-cell
-              >
-                <div className={styles.cellTop}>
-                  <span className={styles.cellCode}>{entry.code}</span>
-                  <dt className={styles.cellLabel}>{entry.label}</dt>
-                  <span className={styles.cellJp}>{entry.jp}</span>
-                </div>
-
-                <dd className={styles.cellBody}>
-                  <div className={styles.cellMetaBar}>
-                    {entry.period && (
-                      <span className={styles.cellPeriodBadge}>{entry.period}</span>
-                    )}
-                    {entry.badge && (
-                      <span className={styles.cellIdBadge}>
-                        {renderCountTokens(entry.badge)}
-                      </span>
-                    )}
-                  </div>
-
-                  <p className={styles.cellHighlight}>
-                    {renderCountTokens(entry.highlight)}
-                  </p>
-
-                  {entry.meta && <p className={styles.cellMetaText}>{entry.meta}</p>}
-
-                  {entry.projects && (
-                    <div
-                      className={styles.dossierProjectList}
-                      aria-label="Personal projects"
+          <div className={styles.dossierRevealWrap} data-dossier-stage>
+            <div className={styles.dossierTiltWrap} data-dossier-tilt>
+              <div className={styles.dossierPanels} data-dossier-grid>
+                <div className={styles.dossierGrid}>
+                  {dossierEntries.map((entry) => (
+                    <article
+                      key={entry.code}
+                      className={`${styles.dossierCell} ${styles[`dossierCell${entry.code}`]}`}
+                      data-dossier-cell
                     >
-                      {entry.projects.map((proj) => (
-                        <button
-                          key={proj.id}
-                          type="button"
-                          className={styles.dossierProjectChip}
-                          onClick={() => handleProjectSelect(proj.id)}
-                          aria-label={`Jump to ${proj.name} project`}
-                        >
-                          <span>{proj.name}</span>
-                          <span className={styles.chipArrow} aria-hidden="true">
-                            &rarr;
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </dd>
+                      <span className={styles.cellSheen} aria-hidden="true" />
+                      {renderDossierPanelContent(entry)}
+                    </article>
+                  ))}
+                </div>
               </div>
-            ))}
-          </dl>
+            </div>
+          </div>
 
           <GitHubContributions />
         </div>

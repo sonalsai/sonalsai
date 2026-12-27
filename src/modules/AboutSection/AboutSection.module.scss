@@ -613,118 +613,353 @@
   border-bottom: 1.5px solid rgba(229, 30, 42, 0.65);
 }
 
-/* ========== SECTION 2 — CHARACTER DOSSIER ========== */
+/* ========== SECTION 2 — CHARACTER DOSSIER (ANIME MANGA DATABOOK SPREAD) ========== */
 .dossierBlock {
   position: relative;
   z-index: 2;
   padding-top: 12px;
 }
 
+.dossierRevealWrap {
+  position: relative;
+  perspective: 1800px;
+  perspective-origin: 50% 42%;
+}
+
+.dossierTiltWrap {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.dossierPanels {
+  position: relative;
+  transform-style: preserve-3d;
+  overflow: visible;
+}
+
 .dossierGrid {
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  border: 2.5px solid $manga-paper;
-  box-shadow: 5px 5px 0 rgba(229, 30, 42, 0.72);
-  background: $night-surface;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  padding: 0;
   margin: 0;
+  transform-style: preserve-3d;
+  overflow: visible;
+  border: 1px solid rgba(243, 235, 221, 0.32);
+  background: #101013;
+}
+
+.dossierCell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0.86 1 0%;
+  min-width: 0;
+  min-height: clamp(430px, 38vw, 540px);
+  overflow: hidden;
+  isolation: isolate;
+  background: #121215;
+  border-right: 1px solid rgba(243, 235, 221, 0.25);
+  border-bottom: 3px solid transparent;
+  background-image:
+    linear-gradient(135deg, rgba(243, 235, 221, 0.025), transparent 40%),
+    radial-gradient(circle at 92% 8%, rgba(229, 30, 42, 0.08), transparent 30%);
+  transform-style: preserve-3d;
+  transition:
+    flex-grow 0.58s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+
+  &:last-child {
+    border-right: 0;
+  }
 
   &::before {
     content: "";
     position: absolute;
     inset: 0;
+    z-index: 0;
     pointer-events: none;
-    opacity: 0.03;
-    @include halftone-dots(rgba(243, 235, 221, 0.75), 0.7px, 5px);
+    opacity: 0.045;
+    @include halftone-dots(rgba(243, 235, 221, 0.85), 0.7px, 5px);
   }
 
-  @media (max-width: 720px) {
+  &::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 18px;
+    height: 18px;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(135deg, transparent 50%, $accent-crimson 50%);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translate3d(0, -2px, 0);
+
+      .cellSheen {
+        opacity: 1;
+      }
+
+      .cellTop {
+        border-bottom-color: rgba(229, 30, 42, 0.9);
+      }
+    }
+  }
+}
+
+.dossierCell[data-panel-active="true"] {
+  flex-grow: 3.5;
+  border-bottom-color: $accent-crimson;
+  filter: none !important;
+  opacity: 1 !important;
+  z-index: 2;
+}
+
+.dossierCell[data-panel-active="false"] {
+  flex-grow: 0.86;
+
+  .cellBody,
+  .expFooterNotes,
+  .archiveIndexWrap,
+  .eduTimelineWrap,
+  .projStatCluster {
+    display: none;
+  }
+
+  .cellStoryTitle {
+    font-size: clamp(1.15rem, 1.45vw, 1.6rem);
+    line-height: 1.05;
+  }
+
+  .cellLabel {
+    display: none;
+  }
+
+  .expSplitLayout {
+    grid-template-columns: 1fr;
+    min-height: 100%;
+  }
+
+  .expCopyCol {
+    position: relative;
+    z-index: 2;
+  }
+
+  .expArtCol {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    border: 0;
+    opacity: 0.26;
+  }
+
+  .locCopyForeground {
+    max-width: 100%;
+  }
+
+  .locMapBackdrop {
+    left: 0;
+    opacity: 0.7;
+  }
+}
+
+.dossierPanels:not([data-three-active]) .dossierCell {
+  flex: 1 1 0%;
+}
+
+.cellSheen {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(229, 30, 42, 0.14),
+    rgba(243, 235, 221, 0.04) 40%,
+    transparent 72%
+  );
+  transition: opacity 0.24s ease;
+}
+
+/* One continuous storyboard: the selected chapter opens while its neighbors recede. */
+.dossierCell01 {
+  flex-basis: 0;
+  background: #141417;
+}
+
+.dossierCell02 {
+  flex-basis: 0;
+  background: #101013;
+}
+
+.dossierCell03 {
+  flex-basis: 0;
+  background: #151215;
+}
+
+.dossierCell04 {
+  flex-basis: 0;
+  background: #121417;
+}
+
+@media (max-width: 720px) {
+  .dossierGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+    border: 0;
+    gap: 12px;
+  }
+
+  .dossierCell {
+    min-height: 0;
+    border: 1px solid rgba(243, 235, 221, 0.26);
+    border-bottom: 3px solid transparent;
+  }
+
+  .dossierCell[data-panel-active="false"] {
+    .cellBody,
+    .expFooterNotes,
+    .archiveIndexWrap,
+    .eduTimelineWrap,
+    .projStatCluster {
+      display: initial;
+    }
+
+    .projStatCluster {
+      display: flex;
+    }
+
+    .dossierProjectList {
+      display: grid;
+    }
+
+    .cellLabel {
+      display: inline;
+    }
+
+    .expSplitLayout {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+
+    .expArtCol {
+      position: relative;
+      min-height: 220px;
+      border-top: 1.5px solid rgba(243, 235, 221, 0.22);
+      opacity: 1;
+    }
+  }
+
+  .expSplitLayout {
     grid-template-columns: 1fr;
   }
-}
 
-.dossierCell {
-  position: relative;
-  padding: clamp(20px, 2.4vw, 26px);
-  border-right: 1px solid rgba(243, 235, 221, 0.14);
-  border-bottom: 1px solid rgba(243, 235, 221, 0.14);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-  transition:
-    background-color 0.22s ease,
-    box-shadow 0.22s ease;
-
-  &:hover {
-    background: rgba(229, 30, 42, 0.045);
-    box-shadow: inset 0 0 0 1px rgba(229, 30, 42, 0.42);
-
-    .cellTop {
-      border-bottom-color: rgba(229, 30, 42, 0.85);
-    }
-  }
-
-  &:nth-child(2n) {
-    border-right: none;
-  }
-
-  &:nth-last-child(-n + 2) {
-    border-bottom: none;
-  }
-
-  @media (max-width: 720px) {
-    border-right: none;
-    border-bottom: 1px solid rgba(243, 235, 221, 0.14);
-
-    &:nth-last-child(-n + 2) {
-      border-bottom: 1px solid rgba(243, 235, 221, 0.14);
-    }
-
-    &:last-child {
-      border-bottom: none;
-    }
+  .expArtCol {
+    min-height: 250px;
+    border-top: 1.5px solid rgba(243, 235, 221, 0.22);
+    border-left: 0;
   }
 }
 
+/* Shared Panel Typography & Annotations */
 .cellTop {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(229, 30, 42, 0.45);
-  transition: border-color 0.22s ease;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(243, 235, 221, 0.18);
+  transition: border-color 0.24s ease;
 }
 
 .cellCode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: $font-mono;
   font-size: 0.68rem;
   font-weight: 700;
-  padding: 2px 7px;
-  background: $accent-crimson;
-  color: $ink-black;
+  letter-spacing: 0.1em;
+  color: $accent-crimson;
 }
 
 .cellLabel {
   font-family: $font-mono;
-  font-size: 0.76rem;
+  font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  color: $manga-paper;
+  letter-spacing: 0.12em;
+  color: rgba(243, 235, 221, 0.68);
 }
 
-.cellJp {
-  margin-left: auto;
-  font-family: $font-jp;
-  font-size: 0.72rem;
-  color: #b8b8ca;
-}
-
-.cellBody {
-  margin: 0;
+.cellStoryTitle {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: flex-end;
+  margin: 12px 0 8px;
+  padding-right: 58px;
+  min-height: 64px;
+  color: $manga-paper;
+  font-family: $font-display;
+  font-size: clamp(1.5rem, 2vw, 2.1rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.chapterNumber {
+  position: absolute;
+  top: -12px;
+  right: 0;
+  z-index: 0;
+  color: rgba(229, 30, 42, 0.24);
+  font-family: $font-display;
+  font-size: clamp(3.4rem, 4.8vw, 4.6rem);
+  line-height: 0.8;
+  pointer-events: none;
+  user-select: none;
+}
+
+.cellTitleText {
+  position: relative;
+  z-index: 1;
+  text-wrap: balance;
+}
+
+.redAnnotationRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.redDrawRule {
+  display: block;
+  flex-shrink: 0;
+  width: 28px;
+  height: 2px;
+  background: $accent-crimson;
+  transform-origin: left center;
+}
+
+.redDrawLongRule {
+  display: block;
+  width: 100%;
+  height: 1.5px;
+  margin: 6px 0;
+  background: linear-gradient(90deg, $accent-crimson 0%, rgba(229, 30, 42, 0.35) 75%, transparent 100%);
+  transform-origin: left center;
 }
 
 .cellMetaBar {
@@ -735,23 +970,34 @@
 }
 
 .cellPeriodBadge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 2px 8px;
   background: rgba(229, 30, 42, 0.14);
   border-left: 2.5px solid $accent-crimson;
   font-family: $font-mono;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: #ff7982;
+  color: #ff6e78;
+}
+
+.cellStatusNote {
+  font-family: $font-mono;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: $accent-crimson;
 }
 
 .cellIdBadge {
   display: inline-block;
-  padding: 2px 8px;
-  border: 1px solid rgba(243, 235, 221, 0.28);
+  padding: 2px 9px;
+  background: rgba(243, 235, 221, 0.05);
+  border: 1px solid rgba(243, 235, 221, 0.34);
   font-family: $font-mono;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   color: $manga-paper;
@@ -759,81 +1005,677 @@
 
 .cellHighlight {
   margin: 0;
-  font-size: 1.06rem;
+  font-size: clamp(1.1rem, 1.35vw, 1.35rem);
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.42;
   color: $manga-paper;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .cellMetaText {
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  color: #c5c5d4;
+  color: rgba(243, 235, 221, 0.8);
+  font-size: 0.94rem;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
-.dossierProjectList {
+.cellBody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---------- PANEL 01: EXPERIENCE (LEFT INFO + RIGHT MANGA CHARACTER FRAME) ---------- */
+.expSplitLayout {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  min-height: clamp(360px, 34vw, 470px);
+
+  @media (max-width: 680px) {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+}
+
+.expCopyCol {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 2.2vw, 26px);
+  min-width: 0;
+}
+
+.expFooterNotes {
+  margin-top: auto;
+  padding-top: 14px;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 2px;
+  gap: 8px 14px;
+  border-top: 1px solid rgba(243, 235, 221, 0.14);
 }
 
-.dossierProjectChip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  background: rgba(243, 235, 221, 0.04);
-  border: 1px solid rgba(243, 235, 221, 0.28);
-  color: $manga-paper;
+.expMarginTag {
   font-family: $font-mono;
-  font-size: 0.74rem;
+  font-size: 0.6rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition:
-    border-color 0.24s ease,
-    background-color 0.24s ease,
-    box-shadow 0.24s ease,
-    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  letter-spacing: 0.1em;
+  color: rgba(243, 235, 221, 0.72);
+}
+
+.expArtCol {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 250px;
+  background: #0d0d10;
+  border-left: 1.5px solid rgba(243, 235, 221, 0.22);
+  overflow: hidden;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 56% 42%, rgba(229, 30, 42, 0.2), transparent 58%),
+      linear-gradient(90deg, rgba(20, 20, 23, 0.78) 0%, transparent 24%),
+      linear-gradient(180deg, rgba(13, 13, 16, 0.25) 0%, transparent 30%, rgba(13, 13, 16, 0.85) 100%);
+  }
+
+  @media (max-width: 680px) {
+    border-left: 0;
+    border-top: 1.5px solid rgba(243, 235, 221, 0.22);
+    min-height: 220px;
+  }
+}
+
+.expSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 420px;
+  object-fit: cover;
+}
+
+.expDateStamp {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  padding: 2px 7px;
+  background: $ink-black;
+  border: 1px solid $accent-crimson;
+  color: #ff6e78;
+  font-family: $font-mono;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.sceneAnnotation {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  z-index: 3;
+  padding: 2px 7px;
+  background: rgba(11, 11, 13, 0.88);
+  border-left: 2px solid $accent-crimson;
+  color: #ff6e78;
+  font-family: $font-mono;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* ---------- PANEL 02: LOCATION (ASYMMETRIC KERALA MAP + ORIGIN ANCHOR) ---------- */
+.locLayout {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: clamp(18px, 2.2vw, 26px);
+  min-height: clamp(340px, 29vw, 420px);
+}
+
+.locMapBackdrop {
+  position: absolute;
+  top: 68px;
+  right: 0;
+  bottom: 4px;
+  left: 18%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.9;
 
   &::after {
     content: "";
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 2px;
-    background: $accent-crimson;
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    inset: 0;
+    background: linear-gradient(
+      28deg,
+      #101013 10%,
+      rgba(16, 16, 19, 0.8) 34%,
+      rgba(16, 16, 19, 0.06) 68%,
+      transparent 100%
+    );
   }
+
+  @media (max-width: 720px) {
+    left: 0;
+    opacity: 0.85;
+  }
+}
+
+.mapSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.locCopyForeground {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  max-width: 76%;
+
+  @media (max-width: 720px) {
+    max-width: 100%;
+  }
+
+  .cellBody {
+    margin-top: auto;
+    max-width: min(34ch, 76%);
+    padding-top: 10px;
+
+    @media (max-width: 560px) {
+      max-width: 100%;
+    }
+  }
+}
+
+/* ---------- PANEL 03: PROJECTS (NUMBERED CREATION ARCHIVE + CONNECTORS) ---------- */
+.projLayout {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: clamp(18px, 2.2vw, 26px);
+  gap: 14px;
+}
+
+.projHeaderGrid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px 18px;
+}
+
+.projStatCluster {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+
+  @media (max-width: 560px) {
+    align-items: flex-start;
+  }
+}
+
+.archiveIndexWrap {
+  position: relative;
+  padding-left: 0;
+}
+
+.dossierProjectList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.2vw, 16px);
+  margin-top: 4px;
+  position: relative;
+  z-index: 3;
+
+  @media (max-width: 1050px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 720px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.archiveItemCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #0e0e11;
+  border: 1px solid rgba(243, 235, 221, 0.24);
+  color: $manga-paper;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 
   &:hover,
   &:focus-visible {
-    outline: none;
+    outline: 2px solid rgba(229, 30, 42, 0.78);
+    outline-offset: 2px;
     border-color: $accent-crimson;
-    background: rgba(229, 30, 42, 0.14);
-    box-shadow: 2px 2px 0 rgba(229, 30, 42, 0.8);
-    transform: translateY(-3px);
+    background: rgba(229, 30, 42, 0.1);
+    transform: translate3d(0, -4px, 0);
 
-    &::after {
-      transform: scaleX(1);
+    .archiveThumbImg {
+      filter: saturate(1) contrast(1.02) brightness(1);
+      transform: scale(1.035);
     }
 
     .chipArrow {
-      transform: translateX(3px);
+      transform: translate(2px, -2px);
       color: $accent-crimson;
     }
   }
 }
 
+.archiveThumbFrame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #09090b;
+  border-bottom: 1px solid rgba(243, 235, 221, 0.22);
+  overflow: hidden;
+}
+
+.archiveThumbFrame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(11, 11, 13, 0.02), rgba(11, 11, 13, 0.16));
+}
+
+.archiveThumbImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.82) contrast(1.04) brightness(0.9);
+  transition: filter 0.24s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.archiveCornerInsignia {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  background: rgba(11, 11, 13, 0.82);
+  border: 1px solid rgba(229, 30, 42, 0.8);
+  padding: 3px;
+  z-index: 1;
+}
+
+.archiveMetaCol {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  gap: 3px;
+  padding: 11px 13px 15px;
+}
+
+.archiveCodeTag {
+  font-family: $font-mono;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ff6e78;
+  margin-bottom: 2px;
+}
+
+.archiveProjectName {
+  font-family: $font-display;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.01em;
+  color: $manga-paper;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.archiveSubRole {
+  font-family: $font-mono;
+  font-size: 0.58rem;
+  line-height: 1.35;
+  color: rgba(243, 235, 221, 0.65);
+  letter-spacing: 0.04em;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.insigniaSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .chipArrow {
+  flex-shrink: 0;
+  font-size: 0.78rem;
   color: rgba(243, 235, 221, 0.72);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), color 0.24s ease;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s ease;
+}
+
+/* ---------- PANEL 04: EDUCATION (BLUEPRINT + SEAL INSIGNIA + TIMELINE) ---------- */
+.eduLayout {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: clamp(18px, 2.2vw, 26px);
+  gap: 16px;
+}
+
+.eduBlueprintLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.36;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(18, 20, 23, 0.94) 0%,
+      rgba(18, 20, 23, 0.72) 56%,
+      rgba(18, 20, 23, 0.25) 100%
+    );
+  }
+}
+
+.blueprintSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.eduHeaderRow {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.eduHeadCopy {
+  min-width: 0;
+  flex: 1;
+
+  .chapterNumber {
+    right: 6px;
+  }
+}
+
+.eduSealWrap {
+  flex-shrink: 0;
+  width: clamp(66px, 6vw, 82px);
+  height: clamp(66px, 6vw, 82px);
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:hover {
+    transform: rotate(-6deg) scale(1.06);
+  }
+
+  @media (max-width: 520px) {
+    width: 68px;
+    height: 68px;
+  }
+}
+
+.sealSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sealTextGroup text {
+  fill: $manga-paper;
+  font-family: $font-mono;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-anchor: middle;
+}
+
+.eduTimelineWrap {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(243, 235, 221, 0.16);
+}
+
+.eduTimelineHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  margin-bottom: 10px;
+}
+
+.eduTimelineLabel {
+  font-family: $font-mono;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #ff6e78;
+}
+
+.eduTimelineRail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding-left: 14px;
+    border-left: 1.5px solid rgba(229, 30, 42, 0.72);
+  }
+}
+
+.eduTimelineLine {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 6px;
+  height: 1.5px;
+  background: linear-gradient(90deg, $accent-crimson 0%, rgba(229, 30, 42, 0.45) 100%);
+  transform-origin: left center;
+
+  @media (max-width: 560px) {
+    display: none;
+  }
+}
+
+.eduStep {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 14px;
+
+  @media (max-width: 560px) {
+    padding-top: 0;
+  }
+}
+
+.eduStepDot {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  background: $night-bg;
+  border: 2px solid $accent-crimson;
+
+  @media (max-width: 560px) {
+    top: 4px;
+    left: -19.5px;
+  }
+}
+
+.eduStepDotActive {
+  background: $accent-crimson;
+  box-shadow: 0 0 8px rgba(229, 30, 42, 0.8);
+}
+
+.eduStepYear {
+  font-family: $font-mono;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: $accent-crimson;
+}
+
+.eduStepStage {
+  font-family: $font-mono;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: $manga-paper;
+}
+
+.eduStepDetail {
+  font-size: 0.74rem;
+  color: rgba(243, 235, 221, 0.74);
+  line-height: 1.45;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/* ---------- SVG STROKE PALETTE ---------- */
+.sceneSpeedlines path {
+  fill: none;
+  stroke: rgba(243, 235, 221, 0.22);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+}
+
+.sceneGrid path {
+  fill: none;
+  stroke: rgba(243, 235, 221, 0.08);
+  stroke-width: 1;
+}
+
+.sceneBack,
+.sceneInk {
+  fill: none;
+  stroke: $manga-paper;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sceneInk {
+  stroke-width: 2.35;
+}
+
+.sceneInkSolid {
+  fill: #0d0d10;
+  stroke: $manga-paper;
+  stroke-width: 2.1;
+  stroke-linejoin: round;
+}
+
+.sceneFigure {
+  fill: $manga-paper;
+  stroke: $manga-paper;
+  stroke-width: 1.8;
+}
+
+.sceneHair {
+  fill: #0b0b0d;
+  stroke: $manga-paper;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.sceneFace {
+  fill: none;
+  stroke: #0b0b0d;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sceneRed {
+  fill: none;
+  stroke: $accent-crimson;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sceneRedFill {
+  fill: $accent-crimson;
+  stroke: none;
+}
+
+.mapRouteArc {
+  stroke-dasharray: 5 4;
+}
+
+.mapSvgText text {
+  fill: $manga-paper;
+  font-family: $font-mono;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+text.mapCoordText {
+  fill: rgba(243, 235, 221, 0.65);
+  font-size: 7.5px;
+}
+
+text.mapCompassText {
+  fill: $accent-crimson;
+  font-size: 9px;
 }
 
 /* ========== SECTION 3 — ORIGIN STORY (EDITORIAL VERTICAL TIMELINE) ========== */
@@ -1402,16 +2244,45 @@
   }
 }
 
+/* Keep the experience art below its copy on compact story cards. This rule is
+   intentionally after the panel definitions so it wins over their defaults. */
+@media (max-width: 720px) {
+  .expSplitLayout {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .expArtCol {
+    min-height: 220px;
+    border-top: 1.5px solid rgba(243, 235, 221, 0.22);
+    border-left: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dustSpeck,
   .portraitAura,
   .portraitEdgeTone,
   .headingWord,
   .headingWordAccent,
+  .dossierTiltWrap,
+  .dossierRevealWrap,
+  .dossierPanels,
   .dossierCell,
+  .cellSheen,
   .cellTop,
-  .dossierProjectChip,
-  .dossierProjectChip::after,
+  .redDrawRule,
+  .redDrawLongRule,
+  .eduTimelineLine,
+  .eduSealWrap,
+  .cellStoryTitle,
+  .chapterNumber,
+  .cellMetaBar,
+  .cellHighlight,
+  .cellMetaText,
+  .dossierProjectList,
+  .archiveItemCard,
+  .archiveThumbImg,
   .chipArrow,
   .timelineProgress,
   .abilityPanel,
@@ -1430,6 +2301,7 @@
     animation: none;
   }
 
+  .dossierCell:hover,
   .abilityPanel:hover,
   .abilityPanel:focus-within {
     transform: none;
