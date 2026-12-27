@@ -4,6 +4,7 @@ import { createModels } from "./models";
 import { createStage, damp } from "./stage";
 
 const COUNT = 5;
+const ignore = () => {};
 const REST_TURN = [-0.25, -0.35, 0.3, -0.2, 0.15];
 const SECONDS_PER_DEMO = 2.4;
 
@@ -19,7 +20,7 @@ const places = () =>
  * moves the camera to one. `onHover(i)` and `onPick(i)` report the mouse, with
  * -1 for nothing. Returns null when 3D is not available.
  */
-export function createFiveModels(host, { station: firstStation, onHover, onPick, onFail }) {
+export function createFiveModels(host, { station: firstStation, onHover = ignore, onPick = ignore, onFail = ignore }) {
   const models = createModels();
   let station = firstStation;
   let hover = -1;

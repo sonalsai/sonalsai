@@ -66,7 +66,7 @@ const GitHubActivity = () => {
 
   const summary = data && [
     count(data.activeDays, "active day"),
-    `longest streak ${count(data.streaks.longest.days, "day")}`,
+    `longest streak ${count(data.longestStreak, "day")}`,
   ];
   const point = (event) => {
     const { date, total } = event.target.dataset;

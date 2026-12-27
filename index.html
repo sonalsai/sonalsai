@@ -4,27 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- SPA deep-link decode — pairs with public/404.html so routes like
-         /about resolve on GitHub Pages instead of returning a hard 404. -->
-    <script type="text/javascript">
-      (function (l) {
-        if (l.search[1] === "/") {
-          var decoded = l.search
-            .slice(1)
-            .split("&")
-            .map(function (s) {
-              return s.replace(/~and~/g, "&");
-            })
-            .join("?");
-          window.history.replaceState(
-            null,
-            null,
-            l.pathname.slice(0, -1) + decoded + l.hash
-          );
-        }
-      })(window.location);
-    </script>
-
     <!-- Primary Meta Tags -->
     <title>Sonal Sai — Full Stack Software Engineer</title>
     <meta
@@ -50,11 +29,11 @@
     <meta property="og:url" content="https://sonalsai.vercel.app/" />
     <meta
       property="og:title"
-      content="Sonal Sai - Full Stack &amp; Frontend Developer"
+      content="Sonal Sai — Full Stack Software Engineer"
     />
     <meta
       property="og:description"
-      content="Sonal Sai is a frontend-focused full stack developer in Thrissur, Kerala, building accessible React interfaces and real-time applications with Node.js, Python, and WebSockets."
+      content="Sonal Sai is a full-stack software engineer building scalable React 19, TypeScript, Python, and real-time web applications alongside DevSecOps and Android projects."
     />
     <meta property="og:image" content="https://sonalsai.vercel.app/og-image.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -72,11 +51,11 @@
     <meta name="twitter:url" content="https://sonalsai.vercel.app/" />
     <meta
       name="twitter:title"
-      content="Sonal Sai - Full Stack &amp; Frontend Developer"
+      content="Sonal Sai — Full Stack Software Engineer"
     />
     <meta
       name="twitter:description"
-      content="Sonal Sai is a frontend-focused full stack developer in Thrissur, Kerala, building accessible React interfaces and real-time applications with Node.js, Python, and WebSockets."
+      content="Sonal Sai is a full-stack software engineer building scalable React 19, TypeScript, Python, and real-time web applications alongside DevSecOps and Android projects."
     />
     <meta name="twitter:image" content="https://sonalsai.vercel.app/og-image.jpg" />
     <meta

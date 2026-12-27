@@ -7,8 +7,6 @@ import { useDocumentMeta } from "../../hooks/useDocumentMeta";
 import { useGround } from "../../hooks/useGround";
 import styles from "./ProjectPage.module.scss";
 
-/* eslint-disable react/prop-types */
-
 const Shot = ({ src, width, height, alt, caption, first }) => (
   <figure className={first ? styles.first : styles.shot}>
     <a href={src} aria-label={`See this picture full size: ${caption}`}>
@@ -30,15 +28,13 @@ const Model = ({ station }) => {
     if (!window.matchMedia("(min-width: 821px)").matches) return undefined;
     let left = false;
     let rest;
-    const ignore = () => {};
     import("../../scene/fiveModels")
       .then(({ createFiveModels }) => {
         if (left) return;
-        const events = { onHover: ignore, onPick: ignore, onFail: ignore };
-        scene.current = createFiveModels(host.current, { station, ...events });
+        scene.current = createFiveModels(host.current, { station });
         rest = setTimeout(() => scene.current?.setPaused(true), 5000);
       })
-      .catch(ignore); // the page is complete without it
+      .catch(() => {}); // the page is complete without it
     return () => {
       left = true;
       clearTimeout(rest);

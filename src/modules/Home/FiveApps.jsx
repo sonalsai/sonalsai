@@ -161,7 +161,6 @@ const FiveApps = () => {
   );
 };
 
-// eslint-disable-next-line react/prop-types
 const TurnIcon = ({ right = false }) => (
   <svg
     viewBox="0 0 24 24"
