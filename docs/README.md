@@ -53,6 +53,8 @@ For the contribution calendar, copy `.env.example` to `.env.local` and add a Git
 3. For a sixth app, also update `COUNT`, `REST_TURN` and `places` in `src/scene/fiveModels.js`, the height of `.show` in `FiveApps.module.scss`, and the words "five apps".
 4. Add its address to `public/sitemap.xml`.
 
+**After changing the words on a page:** put the new date in its `<lastmod>` in `public/sitemap.xml`, so Google knows to read it again.
+
 **Pictures of the site:** `public/five-models.webp` (shown when 3D is not available), `public/all-work.webp` and `public/og-image.jpg` (shown when a link is shared) are screenshots, and so are the pictures in `docs/images/`. Take new ones when the design changes.
 
 ## Keep it this way

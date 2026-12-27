@@ -12,7 +12,7 @@ export const profile = {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       name: "Sonal Sai",
-      alternateName: "Sonal Sai Portfolio",
+      alternateName: ["sonalsai", "Sonal Sai Portfolio"],
       url: `${SITE_URL}/`,
       inLanguage: "en-IN",
       author: { "@id": PERSON },
@@ -26,6 +26,9 @@ export const profile = {
         "@type": "Person",
         "@id": PERSON,
         name: "Sonal Sai",
+        givenName: "Sonal",
+        familyName: "Sai",
+        alternateName: "sonalsai",
         jobTitle: "Full Stack Software Engineer",
         description:
           "Full-stack software engineer building React, TypeScript, Python and real-time web applications, with multi-tenant security and DevSecOps.",
