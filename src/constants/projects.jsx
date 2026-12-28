@@ -302,70 +302,85 @@ export const projects = {
   },
   swiftdrop: {
     description:
-      "A browser-based peer-to-peer file sharing application engineered for direct device-to-device transfers using WebRTC data channels and WebSocket signaling.",
+      "A file sharing app that sends files straight from one browser to another over WebRTC. No upload, no server to run, and codes that work once, for 10 minutes.",
     highlights: [
-      "Direct browser-to-browser transfer over WebRTC SCTP binary data channels",
-      "16 KB ArrayBuffer chunk streaming via FileReader API with live progress",
-      "Lightweight Node.js ws WebSocket server strictly for 6-digit room signaling",
-      "Zero cloud file storage — explicit accept/reject consent before byte flow",
+      "Files go straight between two browsers, encrypted on the way and never uploaded",
+      "No server to run: Firebase introduces the two browsers, then steps aside",
+      "6-character codes that work once and expire after 10 minutes",
+      "A matching number on both screens before anything is sent",
+      "Either side can send, and the receiver accepts or declines each file",
     ],
     technologies: [
-      { name: "React 19", icon: <FaReact />, role: "Transfer & History UI" },
-      { name: "Node.js", icon: <FaNodeJs />, role: "Signaling Runtime" },
-      { name: "WebRTC", icon: <SiWebrtc />, role: "SCTP DataChannel P2P" },
-      { name: "WebSocket", icon: <TbBrandSocketIo />, role: "SDP / ICE Signaling" },
-      { name: "MUI v7", icon: <SiMui />, role: "Responsive Components" },
+      { name: "React 19", icon: <FaReact />, role: "The ticket and its steps" },
+      { name: "WebRTC", icon: <SiWebrtc />, role: "Direct, encrypted transfer" },
+      { name: "Firebase", icon: <SiFirebase />, role: "Pairing and security rules" },
+      { name: "MUI v9", icon: <SiMui />, role: "Theme and buttons" },
+      { name: "Vite 8", icon: <SiVite />, role: "Static build" },
     ],
     visuals: [
       {
         src: "/projects/swiftdrop-live.webp",
         width: 1440,
         height: 900,
-        alt: "SwiftDrop live P2P file sharing application showing drag-and-drop sender zone and 6-digit connection code receiver card",
+        alt: "SwiftDrop home page: a ticket with two halves, one to drop a file on and one with six boxes for a code",
         caption: "The home page: drop a file, or enter a code",
+      },
+      {
+        src: "/projects/swiftdrop-code.webp",
+        width: 1440,
+        height: 900,
+        alt: "The ticket torn in two: the sender keeps the half with the file name, and the other half shows the code 7KQ 2MX",
+        caption: "The ticket tears in two, and the other person gets the half with the code",
+      },
+      {
+        src: "/projects/swiftdrop-match.webp",
+        width: 1440,
+        height: 900,
+        alt: "The number 856 110 across both halves of the ticket, with a button that says: It matches, send the file",
+        caption: "Both screens show the same number before the file is sent",
       },
     ],
     architecture: [
       {
-        title: "Sender and receiver",
+        title: "The ticket",
         detail:
-          "React 19 + Vite 7 + React Router v7 + Material UI v7 interface managing file dropzones, 6-digit room pairing modals, and local session history.",
+          "React 19 and Material UI v9. The left half is your device and the right half is theirs. The barcode across both is the progress bar.",
+      },
+      {
+        title: "Finding each other",
+        detail:
+          "A short-lived record in Firebase Realtime Database carries the connection details. Each visitor signs in anonymously, and security rules allow one sender and one guest per code.",
       },
       {
         title: "The direct connection",
         detail:
-          "Custom useWebRTC hook orchestrating RTCPeerConnection creation, STUN NAT traversal, offer/answer SDP exchange, and binary ArrayBuffer DataChannels.",
-      },
-      {
-        title: "The pairing server",
-        detail:
-          "Decoupled Node.js HTTP + ws 8.18 server structured with pino logging that coordinates room discovery and ICE relay without touching file bytes.",
+          "WebRTC opens an encrypted data channel between the two browsers. As soon as it is open, the record is deleted and the code stops working.",
       },
       {
         title: "Sending in pieces",
         detail:
-          "Negotiates file-offer metadata first; once the peer emits file-accept, streams 16 KB slices sequentially and reassembles client Blobs on completion.",
+          "The file is read 1 MB at a time and sent in 16 KB pieces. The receiver accepts it first, and a file that arrives too short or too long is thrown away.",
       },
     ],
     problemStatement:
-      "Moving files directly between laptops or mobile devices often forces uploading private files to intermediaries with size limits, expiring links, and unnecessary latency.",
+      "Moving a file between two devices often means uploading it to someone else's server first, with size limits, links that expire and a copy left behind.",
     solution:
-      "Engineered SwiftDrop around ephemeral 6-character rooms where a minimal WebSocket signaling relay establishes direct encrypted browser-to-browser WebRTC DataChannels.",
+      "Built SwiftDrop so the file is only ever on the two devices. Firebase only introduces the browsers, both people check a matching number, and the file crosses over a direct WebRTC connection.",
     challenges: [
       {
-        title: "Handling out-of-order ICE candidates",
+        title: "Removing the server",
         detail:
-          "Built an explicit iceCandidateQueue inside useWebRTC so trickled network candidates arriving prior to setRemoteDescription buffer safely and flush immediately once ready.",
+          "The first version paired devices through a Node.js WebSocket server. Firebase replaced it, so the checks on who may use a code now live in database security rules, with tests of their own.",
       },
       {
-        title: "Consent-gated binary streaming",
+        title: "Knowing who joined",
         detail:
-          "Decoupled offer metadata from byte streaming using explicit file-offer and file-accept signaling messages before allocating chunked FileReader loops.",
+          "Both browsers work out the same six-digit number from their encryption certificates. Until the sender confirms that it matches, nothing from the other side counts.",
       },
       {
-        title: "Reliable chunk reassembly without server buffer",
+        title: "Large files without filling the memory",
         detail:
-          "Standardized fixed 16 KB binary chunks over reliable ordered SCTP channels, tracking exact receivedSize bytes against declared file metadata.",
+          "Browsers fail once about 16 MB is waiting to be sent, so sending pauses at 4 MB and goes on below 1 MB. The receiver packs every 32 MB away, where Chrome can keep it on disk.",
       },
     ],
   },

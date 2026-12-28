@@ -75,8 +75,9 @@ export const apps = [
     search: "Browser-to-browser file sharing",
     category: "UtilitiesApplication",
     ground: "#ffdd66",
-    says: "Send a file straight from one device to another. Share a six-digit code and it goes.",
-    about: "Files cross in 16 KB pieces and never sit on a server. Built with WebRTC.",
+    says: "Send a file straight from one device to another. Share a code, check that the numbers match, and it goes.",
+    about:
+      "No server to run: Firebase introduces the two browsers, then the file crosses over WebRTC. Every code works once.",
     liveUrl: "https://swift-drop-web.vercel.app",
     codeUrl: "https://github.com/sonalsai/SwiftDrop-Web",
   },
