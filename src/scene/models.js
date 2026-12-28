@@ -11,6 +11,7 @@ import { damp } from "./stage";
 
 const INK = "#1b2126";
 const WHITE = "#ffffff";
+const MINT = "#4be3c1";
 
 /** One material per colour, shared by all the parts of one set of models. */
 function paints() {
@@ -226,9 +227,8 @@ function braces(paint) {
   };
 }
 
-/** SwiftDrop: a file crosses from a laptop to a phone in small pieces. */
+/** SwiftDrop: a file crosses from a laptop to a phone in small pieces. White and mint, like the two halves of its ticket. */
 function transfer(paint) {
-  const [light, dark] = ["#ffc21a", "#b27c00"];
   const group = new THREE.Group();
   group.add(at(box(2.5, 0.1, 0.9, 0.05), paint(WHITE), 0, 0.05, 0));
 
@@ -236,7 +236,7 @@ function transfer(paint) {
   laptop.position.set(-0.8, 0.12, 0);
   laptop.rotation.y = 0.35;
   const lid = at(box(0.98, 0.68, 0.06, 0.03), paint(INK), 0, 0.4, -0.24);
-  const screen = at(box(0.88, 0.58, 0.02, 0.01), paint(light), 0, 0.4, -0.2);
+  const screen = at(box(0.88, 0.58, 0.02, 0.01), paint(WHITE), 0, 0.4, -0.2);
   lid.rotation.x = -0.16;
   screen.rotation.x = -0.16;
   laptop.add(at(box(0.98, 0.07, 0.66, 0.03), paint(INK), 0, 0.04, 0.12), lid, screen);
@@ -246,13 +246,13 @@ function transfer(paint) {
   phone.rotation.y = -0.4;
   phone.add(
     at(box(0.46, 0.92, 0.08, 0.035), paint(INK), 0, 0.48, 0),
-    at(box(0.4, 0.8, 0.02, 0.01), paint(light), 0, 0.48, 0.045)
+    at(box(0.4, 0.8, 0.02, 0.01), paint(MINT), 0, 0.48, 0.045)
   );
   group.add(laptop, phone);
 
   const COUNT = 9;
   const pieces = Array.from({ length: COUNT }, (_, i) =>
-    at(box(0.17, 0.17, 0.17, 0.035), paint(i % 3 ? light : dark))
+    at(box(0.17, 0.17, 0.17, 0.035), paint(i % 3 ? MINT : WHITE))
   );
   group.add(...pieces);
   return {

@@ -98,7 +98,7 @@
   background: var(--ground);
   padding: clamp(72px, 10vw, 150px) var(--edge) clamp(40px, 5vw, 72px);
   position: relative;
-  transition: background-color 0.7s var(--land);
+  transition: background-color 0.7s var(--land), color 0.3s;
   z-index: 2;
 
   h2 {

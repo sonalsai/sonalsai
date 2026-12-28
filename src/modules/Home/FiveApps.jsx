@@ -24,7 +24,8 @@ const FiveApps = () => {
   const [paused, setPaused] = useState(false);
   const [flat, setFlat] = useState(false);
 
-  useGround(apps[station ? station - 1 : hover]?.ground ?? BASE_GROUND);
+  const shown = apps[station ? station - 1 : hover];
+  useGround(shown?.ground ?? BASE_GROUND, shown?.dark);
 
   const goTo = useCallback((next) => {
     window.scrollTo({
@@ -82,7 +83,7 @@ const FiveApps = () => {
   }, [paused]);
 
   const panel = (index) => ({
-    className: `${styles.panel} ${index ? styles.app : styles.intro} ${index === station ? styles.on : ""}`,
+    className: `on-ground ${styles.panel} ${index ? styles.app : styles.intro} ${index === station ? styles.on : ""}`,
     inert: index !== station,
   });
 

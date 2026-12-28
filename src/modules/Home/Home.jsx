@@ -106,7 +106,7 @@ const Home = () => {
           <GitHubActivity />
         </div>
 
-        <section id="contact" tabIndex={-1} className={styles.contact} aria-labelledby="contact-title">
+        <section id="contact" tabIndex={-1} className={`on-ground ${styles.contact}`} aria-labelledby="contact-title">
           <h2 id="contact-title">Have something to build?</h2>
           <a className={styles.mail} href={`mailto:${EMAIL}`}>
             {EMAIL}

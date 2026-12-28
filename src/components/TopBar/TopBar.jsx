@@ -3,7 +3,7 @@ import { CV, WORKS } from "../../constants/site";
 import styles from "./TopBar.module.scss";
 
 const TopBar = () => (
-  <header className={styles.bar}>
+  <header className={`on-ground ${styles.bar}`}>
     <Link to="/" className={styles.name}>
       Sonal Sai
     </Link>

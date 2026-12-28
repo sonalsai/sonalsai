@@ -20,7 +20,7 @@ const projectAssets = readdirSync("dist/assets")
   )
   .join("");
 
-const write = async (path, file, ground, assets) => {
+const write = async (path, file, assets, ground = BASE_GROUND, dark = false) => {
   const { prelude } = await prerenderToNodeStream(
     <StaticRouter location={path}>
       <App />
@@ -39,7 +39,7 @@ const write = async (path, file, ground, assets) => {
   writeFileSync(
     file,
     template
-      .replace("<html ", () => `<html style="--ground:${ground}" `)
+      .replace("<html ", () => `<html style="--ground:${ground}" ${dark ? "data-dark " : ""}`)
       .replaceAll(BASE_GROUND, () => ground)
       .replace("</head>", () => `${assets}${head}</head>`)
       .replace('<div id="root"></div>', () => `<div id="root">${body}</div>`)
@@ -49,10 +49,10 @@ const write = async (path, file, ground, assets) => {
 
 // Not a top-level await: the project page's code imports from this file, so it would wait for itself.
 const writeAll = async () => {
-  await write("/", "dist/index.html", BASE_GROUND, "");
-  await write("/404", "dist/404.html", BASE_GROUND, projectAssets);
-  for (const { slug, ground } of apps) {
-    await write(`/projects/${slug}`, `dist/projects/${slug}/index.html`, ground, projectAssets);
+  await write("/", "dist/index.html", "");
+  await write("/404", "dist/404.html", projectAssets);
+  for (const { slug, ground, dark } of apps) {
+    await write(`/projects/${slug}`, `dist/projects/${slug}/index.html`, projectAssets, ground, dark);
   }
 };
 writeAll();

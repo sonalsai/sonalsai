@@ -80,7 +80,7 @@ const Project = ({ index }) => {
   const project = projects[app.slug];
   const [firstShot, ...otherShots] = project.visuals;
 
-  useGround(app.ground);
+  useGround(app.ground, app.dark);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [app.slug]);
@@ -95,7 +95,7 @@ const Project = ({ index }) => {
       />
       <TopBar />
       <main>
-        <div className={styles.head}>
+        <div className={`on-ground ${styles.head}`}>
           <Model station={index + 1} />
           <Link className={styles.back} to={`/#${app.slug}`}>
             Back to the {app.name} model
@@ -172,7 +172,7 @@ const Project = ({ index }) => {
             ))}
           </section>
 
-          <section className={styles.hard}>
+          <section className={`on-ground ${styles.hard}`}>
             <h2>The hard parts</h2>
             {project.challenges.map(({ title, detail }) => (
               <div key={title}>
@@ -183,7 +183,12 @@ const Project = ({ index }) => {
           </section>
         </div>
 
-        <Link className={styles.next} to={`/projects/${next.slug}`} style={{ background: next.ground }}>
+        <Link
+          className={styles.next}
+          to={`/projects/${next.slug}`}
+          data-dark={next.dark}
+          style={{ background: next.ground }}
+        >
           <span>Next app</span>
           <b>{next.name}</b>
           <span>{next.tagline}</span>

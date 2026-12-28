@@ -10,6 +10,7 @@
   --pale: #e9edf0;
   --ink: #1b2126;
   --ink-soft: #38424a;
+  --reverse: #fff; // words on an ink button
   --sheet: #fff;
   --edge: clamp(20px, 6vw, 96px);
   --land: cubic-bezier(0.22, 1, 0.36, 1); // comes to rest like something set down on a table
@@ -72,7 +73,16 @@ img {
 
 ::selection {
   background: var(--ink);
-  color: #fff;
+  color: var(--reverse);
+}
+
+// Words and buttons that lie straight on the page colour. They turn white when it is dark (see hooks/useGround.js).
+:root[data-dark] .on-ground,
+a[data-dark] {
+  --ink: #fff;
+  --ink-soft: #dbe6ff;
+  --reverse: #1b2126;
+  color: var(--ink);
 }
 
 // Buttons and links that look like buttons, shared by every page.
@@ -97,7 +107,7 @@ img {
 
   &:hover {
     background: var(--ink);
-    color: #fff;
+    color: var(--reverse);
   }
 
   &:active {
@@ -106,7 +116,7 @@ img {
 
   &.full {
     background: var(--ink);
-    color: #fff;
+    color: var(--reverse);
 
     &:hover {
       background: var(--ink-soft);

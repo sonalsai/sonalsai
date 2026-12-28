@@ -74,7 +74,8 @@ export const apps = [
     tagline: "Send files straight from one browser to another.",
     search: "Browser-to-browser file sharing",
     category: "UtilitiesApplication",
-    ground: "#ffdd66",
+    ground: "#1457d9",
+    dark: true, // so the words on it are white
     says: "Send a file straight from one device to another. Share a code, check that the numbers match, and it goes.",
     about:
       "No server to run: Firebase introduces the two browsers, then the file crosses over WebRTC. Every code works once.",

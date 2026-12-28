@@ -3,6 +3,7 @@
   display: flex;
   justify-content: space-between;
   padding: 18px clamp(20px, 4vw, 56px);
+  transition: color 0.3s;
 
   nav {
     display: flex;
@@ -31,7 +32,7 @@
 .bar .cv {
   background: var(--ink);
   border-radius: 99px;
-  color: #fff;
+  color: var(--reverse);
   padding: 0 20px;
   transition: background-color 0.15s;
 
