@@ -45,7 +45,7 @@ const Home = () => {
     <>
       <Seo
         title="Sonal Sai — Full Stack Software Engineer in Kerala, India"
-        description="Sonal Sai is a full-stack software engineer in Kerala, India. React, TypeScript, Python and five live apps: Xlernz, GameHub, GitQuest, DevLab and SwiftDrop."
+        description="Sonal Sai is a full-stack software engineer in Kerala, India. React, TypeScript, Python and five live apps: Xlernz, GameHub, GitQuest, DevDesk and SwiftDrop."
         path="/"
         data={profile}
       />

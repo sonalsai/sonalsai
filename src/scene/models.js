@@ -66,51 +66,61 @@ const tube = (points, radius, segments = 80) => {
 /** Position in an endless loop, always 0 to 1. */
 const loop = (x) => ((x % 1) + 1) % 1;
 
-/** Xlernz: 13 topics on three rings of four, six and three. */
+/** Xlernz: 11 paper notes, one per subject, on three rings, one per level, with the badge on top. */
 function rings(paint) {
-  const [light, dark] = ["#17a673", "#0b6b4a"];
+  const NOTES = ["#cf9576", WHITE, "#5e6b55", "#e6d3a8"];
+  const SUBJECTS = 11;
   const group = new THREE.Group();
   group.add(
     at(puck(0.62, 0.16), paint(WHITE)),
-    at(new THREE.CylinderGeometry(0.035, 0.035, 1.1, 20), paint(INK), 0, 0.6, 0)
+    at(new THREE.CylinderGeometry(0.035, 0.035, 1.75, 20), paint(INK), 0, 0.95, 0)
   );
-  const head = new THREE.Group();
-  head.position.y = 1.28;
-  head.rotation.set(0.42, 0, 0.16);
-  head.add(at(ball(0.2), paint(light)));
-  group.add(head);
+  const badge = new THREE.Group();
+  badge.position.y = 2.05;
+  for (const [radius, depth, color] of [[0.27, 0.1, "#a85d3f"], [0.19, 0.13, WHITE]]) {
+    const plate = at(new THREE.CylinderGeometry(radius, radius, depth, 6), paint(color));
+    plate.rotation.x = Math.PI / 2;
+    badge.add(plate);
+  }
+  group.add(badge);
   const turning = [
-    { radius: 0.46, topics: 4, size: 0.085, color: WHITE, speed: 0.9 },
-    { radius: 0.78, topics: 6, size: 0.095, color: light, speed: -0.55 },
-    { radius: 1.12, topics: 3, size: 0.13, color: dark, speed: 0.32 },
-  ].map(({ radius, topics, size, color, speed }, i) => {
+    { radius: 1.08, y: 0.72, speed: 0.32 },
+    { radius: 0.8, y: 1.22, speed: -0.45 },
+    { radius: 0.52, y: 1.62, speed: 0.6 },
+  ].map(({ radius, y, speed }) => {
     const ring = new THREE.Group();
-    ring.rotation.x = Math.PI / 2;
-    ring.add(at(new THREE.TorusGeometry(radius, 0.014, 12, 120), paint(INK)));
-    for (let k = 0; k < topics; k += 1) {
-      const angle = (k / topics) * Math.PI * 2 + i;
-      ring.add(at(ball(size), paint(color), Math.cos(angle) * radius, Math.sin(angle) * radius, 0));
+    ring.position.y = y;
+    const wire = at(new THREE.TorusGeometry(radius, 0.014, 12, 120), paint(INK));
+    wire.rotation.x = Math.PI / 2;
+    ring.add(wire);
+    const size = radius * 0.43;
+    for (let k = 0; k < SUBJECTS; k += 1) {
+      const note = new THREE.Group();
+      note.rotation.y = (k / SUBJECTS) * Math.PI * 2;
+      note.add(at(box(size, size, 0.025, 0.012), paint(NOTES[k % NOTES.length]), 0, -size * 0.42, radius));
+      ring.add(note);
     }
-    head.add(ring);
+    group.add(ring);
     return { ring, speed };
   });
   return {
     group,
     tick: (t) => {
-      for (const { ring, speed } of turning) ring.rotation.z = t * speed;
+      for (const { ring, speed } of turning) ring.rotation.y = t * speed;
+      badge.rotation.y = Math.sin(t * 0.9) * 0.5;
     },
   };
 }
 
 /** GameHub: a five by five bingo card whose winning line keeps changing. */
 function bingo(paint) {
-  const [light, dark] = ["#ef4b3a", "#a8261a"];
+  const COLUMNS = ["#1f86e0", "#e5386d", "#ff7a45", "#2fae60", "#8b5cf6"]; // B, I, N, G, O
   const group = new THREE.Group();
   group.add(at(box(1.7, 0.16, 0.7), paint(WHITE), 0, 0.08, 0));
   const card = new THREE.Group();
   card.position.set(0, 1.18, 0);
   card.rotation.x = -0.2;
-  card.add(at(box(2.04, 2.04, 0.12, 0.1), paint(dark), 0, 0, -0.1));
+  card.add(at(box(2.04, 2.04, 0.12, 0.1), paint("#14162b"), 0, 0, -0.1));
   group.add(card);
 
   const tiles = [];
@@ -122,7 +132,7 @@ function bingo(paint) {
       peg.scale.z = 0.6;
       tile.add(
         at(box(0.34, 0.34, 0.12, 0.05), paint(WHITE)),
-        at(box(0.34, 0.34, 0.06, 0.03), paint(light), 0, 0, -0.05),
+        at(box(0.34, 0.34, 0.06, 0.03), paint(COLUMNS[x]), 0, 0, -0.05),
         peg
       );
       card.add(tile);
@@ -187,27 +197,26 @@ function branches(paint) {
   };
 }
 
-/** DevLab: a request goes in and a response comes back between two braces. */
+/** DevDesk: a request goes in and a response comes back between two braces. */
 function braces(paint) {
-  const [light, dark] = ["#2f6bff", "#153fae"];
   const group = new THREE.Group();
   group.add(at(box(1.9, 0.16, 0.7), paint(WHITE), 0, 0.08, 0));
   const half = [
     [0.32, 2.3, 0], [0.12, 2.24, 0], [0.06, 2.02, 0], [0.06, 1.62, 0], [-0.02, 1.4, 0], [-0.17, 1.28, 0],
     [-0.02, 1.16, 0], [0.06, 0.94, 0], [0.06, 0.54, 0], [0.12, 0.32, 0], [0.32, 0.26, 0],
   ];
-  const twoSided = paint(light).clone(); // the right brace is mirrored, which turns its faces inside out
+  const twoSided = paint("#2f5fe0").clone(); // the right brace is mirrored, which turns its faces inside out
   twoSided.side = THREE.DoubleSide;
   for (const side of [-1, 1]) {
     const brace = at(tube(half, 0.095, 140), twoSided, side * 0.86, 0, 0);
     brace.scale.x = -side;
     group.add(brace);
-    for (const y of [0.26, 2.3]) group.add(at(ball(0.095), paint(light), side * 0.54, y, 0));
+    for (const y of [0.26, 2.3]) group.add(at(ball(0.095), paint("#2f5fe0"), side * 0.54, y, 0));
   }
   const rows = [
-    [1.78, INK, 0.62],
-    [1.28, dark, 0.84],
-    [0.78, WHITE, 0.5],
+    [1.78, "#e08a1e", 0.62],
+    [1.28, INK, 0.84],
+    [0.78, "#b02a6b", 0.5],
   ].map(([y, color, width]) => {
     const bar = at(box(1, 0.22, 0.22, 0.1), paint(color), 0, y, 0);
     group.add(bar);

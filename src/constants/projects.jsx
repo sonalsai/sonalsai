@@ -1,161 +1,174 @@
-import { FaDocker, FaNodeJs, FaReact } from "react-icons/fa";
-import { SiExpress, SiFirebase, SiJson, SiMui, SiNextdotjs, SiPostgresql, SiPrisma, SiTypescript, SiVite, SiVitest, SiWebrtc } from "react-icons/si";
-import { TbBrandSocketIo } from "react-icons/tb";
+import { FaDocker, FaReact } from "react-icons/fa";
+import { SiExpress, SiFirebase, SiJson, SiMui, SiNextdotjs, SiPostgresql, SiPrisma, SiThreedotjs, SiTypescript, SiVite, SiVitest, SiWebrtc } from "react-icons/si";
 
 // The long story behind each app, shown on its own page. Names and links live in site.js.
 export const projects = {
   xlernz: {
     description:
-      "A software engineering learning platform designed to help developers strengthen their fundamentals through structured technical content, knowledge checks, assessments, and achievement badges.",
+      "A free place to learn how software really works: 11 subjects in three levels, from CPUs to system design and security, with quizzes, exams and badges.",
     highlights: [
-      "13 independent software engineering topics across 3 mastery rings",
-      "93 lesson parts, 517 assessment questions & 493 cited technical sources",
-      "Structured chapter progression (evolving into an 11-subject, 33-level map)",
-      "75% passing threshold exams with scannable public badge verification",
-      "Instant guest exploration alongside Firebase Google authentication",
+      "11 subjects, each with a beginner, an intermediate and an advanced level",
+      "169 lesson parts, 977 questions and 753 cited sources",
+      "A quick check after every part, and an exam for every level",
+      "A badge for each level, and a certificate for all three, that anyone can check online",
+      "Start as a guest, or sign in with Google to learn on any device",
+      "Installs like an app, and opened lessons still load without a connection",
     ],
     technologies: [
-      { name: "Next.js", icon: <SiNextdotjs />, role: "App Router & SSR" },
-      { name: "React 19", icon: <FaReact />, role: "Interactive Orbit & UI" },
-      { name: "TypeScript", icon: <SiTypescript />, role: "Typed Content Graph" },
-      { name: "Firebase", icon: <SiFirebase />, role: "Guest/OAuth & Firestore" },
+      { name: "Next.js 16", icon: <SiNextdotjs />, role: "Pages built ahead of time" },
+      { name: "React 19", icon: <FaReact />, role: "Lessons, checks and exams" },
+      { name: "TypeScript", icon: <SiTypescript />, role: "Lesson reader and progress rules" },
+      { name: "Firebase", icon: <SiFirebase />, role: "Accounts, progress and badges" },
     ],
     visuals: [
       {
         src: "/projects/xlernz-live.webp",
         width: 1440,
         height: 900,
-        alt: "Xlernz platform hero interface showing the three-ring OrbitMap curriculum visualization across 13 topics",
-        caption: "The home page, with its 13 topics on three rings",
+        alt: "Xlernz home page: the headline Understand the engineering behind everything you build, beside a wall of 11 paper notes, one for each subject",
+        caption: "The home page, with a paper note for each of the 11 subjects",
       },
       {
         src: "/projects/xlernz-topic.webp",
-        width: 1600,
-        height: 1000,
-        alt: "Xlernz curriculum lanes showing Beginner, Intermediate, and Advanced software engineering tracks",
-        caption: "The three tracks: beginner, intermediate and advanced",
+        width: 1440,
+        height: 900,
+        alt: "The Networking topic in Xlernz, with its three levels, a path of five lesson parts and its badge",
+        caption: "One topic: its levels, its path and its badge",
+      },
+      {
+        src: "/projects/xlernz-badges.webp",
+        width: 1440,
+        height: 900,
+        alt: "Three hexagon badges for beginner, intermediate and advanced Networking, leading to a sample Certificate of Mastery",
+        caption: "Three badges add up to a certificate",
       },
     ],
     architecture: [
       {
-        title: "The page and its map",
+        title: "The lessons",
         detail:
-          "Next.js 16 (App Router) and React 19 UI featuring a counter-rotating SVG OrbitMap visualizing foundation, core, and advanced engineering rings.",
+          "33 chapters written in Markdown. The build turns them into pages with numbered sources, so every page is ready before anyone opens it.",
       },
       {
-        title: "Lessons",
+        title: "Checks and exams",
         detail:
-          "Typed static build pipeline indexing Markdown modules, 93 structured study parts, cited primary references (marked), and multi-part topic exams.",
+          "Three quick questions after each part, then an exam of 12 to 16 questions for the level. 75% passes both.",
       },
       {
         title: "Accounts and progress",
         detail:
-          "Firebase Authentication supporting frictionless anonymous guest sessions and Google sign-in synced against Firestore mastery state.",
+          "Firebase signs learners in as a guest or with Google. Progress is saved in the browser and synced to Firestore.",
       },
       {
-        title: "Badges",
+        title: "Badges and certificates",
         detail:
-          "Public credential endpoints with QR code verification (qrcode) enabling verifiable achievement badges and LinkedIn-ready mastery proofs.",
+          "Each one has its own ID and a public page to check it. It can be downloaded as a picture or added to LinkedIn.",
       },
     ],
     problemStatement:
-      "Engineers frequently adopt frameworks before mastering how CPUs, memory, OS processes, networking, browsers, and databases operate underneath. Existing resources are scattered across disconnected blog posts without structured checkpoints or verifiable assessments.",
+      "Engineers often learn frameworks before they learn how CPUs, memory, networks, browsers and databases work underneath. The good explanations are scattered, and few of them check what you understood.",
     solution:
-      "Engineered Xlernz as an opinionated core CS & software engineering academy combining citation-backed lessons, inline knowledge checks, 75%-threshold exams, frictionless guest mode, and public badge verification.",
+      "Built Xlernz as one path through the core of software engineering. Every chapter cites its sources, every part ends with a check, and every level ends with an exam and a badge.",
     challenges: [
       {
-        title: "Zero-friction guest-to-account upgrades",
+        title: "Keeping 977 questions right",
         detail:
-          "Designed onboarding around immediate guest learning via Firebase without gated sign-up walls, while persisting topic check progress into verified user profiles.",
+          "A script compares every question bank with its chapter. The tests fail if a part has too few questions, an answer points nowhere or a question appears twice.",
       },
       {
-        title: "Mapping progressive curricula visually",
+        title: "Guests who keep their progress",
         detail:
-          "Built the interactive OrbitMap SVG geometry in pure React so inner, middle, and outer mastery rings counter-rotate cleanly while keeping node glyphs upright.",
+          "A guest can start without an email address. When they link a Google account later, their progress moves with them, even if that account already has some.",
       },
       {
-        title: "Scaling content structure without fragility",
+        title: "Lessons without a connection",
         detail:
-          "Maintained strict ordering metadata and cited-source accounting across 13 production topics while refactoring deeper multi-level subject chapters in TypeScript.",
+          "A small service worker saves each page as it is opened, with its styles and fonts. New versions still show at once, because the network is always tried first.",
       },
     ],
   },
   gamehub: {
     description:
-      "A real-time multiplayer gaming platform where players can join rooms, interact through live game sessions, and experience multiple games through a unified interface.",
+      "Quick arcade games in the browser: Bingo, Rock Paper Scissors, Padavettu, Kavadi and Kallanum Policeum. Play the computer, or send friends a link.",
     highlights: [
-      "Real-time WebSocket rooms powered by Socket.IO 4 & Express",
-      "4 multiplayer games: Who Am I?, Mafia, Bingo 5x5 & Rock Paper Scissors",
-      "Shared @whoami/shared TypeScript contract & pure RPS state rules",
-      "Dynamic per-game theming shifting UI palettes (data-game-theme)",
-      "Advisory-locked PostgreSQL concurrency & Playwright E2E test suite",
+      "Five games, including Padavettu and Kallanum Policeum from Kerala",
+      "Play the computer or send friends a link, with no account",
+      "Rock Paper Scissors for up to 32 players, as a knockout or a battle royale",
+      "A chat in every online room, and a seat that survives a lost connection",
+      "Pick a game by how many are playing and how long you have",
     ],
     technologies: [
-      { name: "Next.js", icon: <SiNextdotjs />, role: "Portal & Room UI" },
-      { name: "React", icon: <FaReact />, role: "Game Stage Views" },
-      { name: "TypeScript", icon: <SiTypescript />, role: "Shared Domain Model" },
-      { name: "Node.js", icon: <FaNodeJs />, role: "Authoritative Server" },
-      { name: "Socket.IO", icon: <TbBrandSocketIo />, role: "Low-Latency Rooms" },
-      { name: "PostgreSQL", icon: <SiPostgresql />, role: "Advisory Locks & DB" },
-      { name: "Prisma", icon: <SiPrisma />, role: "Typed Schema Layer" },
+      { name: "Next.js 14", icon: <SiNextdotjs />, role: "The site and its one server endpoint" },
+      { name: "React 18", icon: <FaReact />, role: "Games and rooms" },
+      { name: "TypeScript", icon: <SiTypescript />, role: "One set of rules for every game" },
+      { name: "Three.js", icon: <SiThreedotjs />, role: "The 3D scenes and pictures" },
+      { name: "Firebase", icon: <SiFirebase />, role: "Live online rooms" },
+      { name: "Vitest", icon: <SiVitest />, role: "Tests for rules and rooms" },
     ],
     visuals: [
       {
-        src: "/projects/gamehub-lobby.webp",
-        width: 1600,
-        height: 1000,
-        alt: "GameHub Neo-Arcade portal displaying Who Am I, Bingo 5x5, Mafia, and Rock Paper Scissors rooms",
-        caption: "Choosing one of the four games",
+        src: "/projects/gamehub-home.webp",
+        width: 1440,
+        height: 900,
+        alt: "GameHub home page: four large game cards in green, yellow, maroon and orange, a row asking how many are playing, and all five games below",
+        caption: "The home page: pick a game, or say how many are playing",
       },
       {
-        src: "/projects/gamehub-stage.webp",
-        width: 1600,
-        height: 1000,
-        alt: "GameHub Mafia room creation stage featuring charcoal and crimson theming, Night/Day/Vote phases, and customizable role counts",
-        caption: "Setting up a room for Mafia",
+        src: "/projects/gamehub-bingo.webp",
+        width: 1440,
+        height: 900,
+        alt: "The Bingo 5×5 start screen, with a 3D cage full of numbered balls and five balls that spell BINGO",
+        caption: "Bingo, with its cage of numbered balls",
+      },
+      {
+        src: "/projects/gamehub-kavadi.webp",
+        width: 1440,
+        height: 900,
+        alt: "The Kavadi start screen, with a green five by five board, coloured coins and a choice of palm seeds or shells",
+        caption: "Kavadi, an Indian board game played with palm seeds",
       },
     ],
     architecture: [
       {
         title: "The page players see",
         detail:
-          "Next.js 14 & Tailwind CSS client driven by GameThemeContext to morph surface tokens, ambient glows, and interactive mechanics across four distinct games.",
+          "Next.js and React, with 3D scenes in Three.js. Every button and result is ordinary page content, so the games also work with 3D turned off.",
       },
       {
         title: "Shared rules",
         detail:
-          "Pure @whoami/shared workspace validating Zod schemas, bracket tournament matchups, and secret character derangements identically on client and server.",
+          "The rules of every game live in one TypeScript package. The server runs it for online rooms, and the browser runs the same code for games against the computer.",
       },
       {
-        title: "Rooms and game state",
+        title: "Online rooms",
         detail:
-          "Who Am I? runs inside PostgreSQL + Prisma 5 protected by pg_advisory_xact_lock per room; Bingo, Mafia, and RPS execute in-memory RoomManagers with session reconnection tokens.",
+          "One endpoint checks each move and saves the room in Firebase Realtime Database, which pushes the change to every player.",
       },
       {
         title: "Tests",
         detail:
-          "Automated Vitest concurrency race tests (double-click guesses, simultaneous joins) alongside Playwright end-to-end multiplayer workflows.",
+          "Vitest covers the rules and the rooms. Playwright plays the games in a real browser, at a phone size and a desktop size.",
       },
     ],
     problemStatement:
-      "Multiplayer social deduction games break quickly when simultaneous joins exceed room capacity, secret role assignments leak in shared socket broadcasts, or transient disconnects kick active players mid-round.",
+      "Friends who want a quick game together usually have to install an app or make accounts first. And if a player's browser is sent everyone's cards, anyone curious enough can look.",
     solution:
-      "Architected an authoritative Express + Socket.IO server backed by per-room PostgreSQL advisory locks, secret-filtering presenter projections, and session-token reconnection across a shared TypeScript monorepo.",
+      "Built GameHub so a link is enough. The server decides every move, and a player's browser is never sent a card, pick or paper that it should not see.",
     challenges: [
       {
-        title: "Eliminating room mutation race conditions",
+        title: "Two moves at the same moment",
         detail:
-          "Wrapped read-decide-write room transitions in PostgreSQL pg_advisory_xact_lock transactions, preventing overfilled rooms and duplicate phase triggers without nested lock deadlocks.",
+          "Every save raises the room's version by one, and a database rule refuses any other number. The second save is refused, loads the room again and repeats.",
       },
       {
-        title: "Zero-leakage socket presenters",
+        title: "No server left running",
         detail:
-          "Separated internal DB state from socket emissions via pure presenter functions that strip a player's own assigned secret character and hidden Mafia identities per recipient.",
+          "The first version kept a Socket.IO server and a PostgreSQL database going. Now nothing runs between moves: the room stores its next deadline, and the players' browsers ask for an update when it passes.",
       },
       {
-        title: "Server-authoritative deadline reconciliation",
+        title: "Keeping secrets secret",
         detail:
-          "Coupled persisted phase deadlines with in-process RoomTimers and periodic reconcileActiveRooms sweeps so abandoned or restarted timers resolve cleanly.",
+          "Bingo cards, unrevealed picks and folded papers are stored apart from the shared room. Each can be read only with that player's own key.",
       },
     ],
   },
@@ -232,71 +245,78 @@ export const projects = {
   },
   devlab: {
     description:
-      "A browser-based developer workbench combining API testing, WebSocket/SSE clients, GraphQL exploration, local mock servers, OpenAPI spec import, assertions, and workspace utilities.",
+      "A developer toolbox that runs in your browser: 38 everyday tools, an API client, and a place for tasks, notes and snippets. No account and no server.",
     highlights: [
-      "REST, GraphQL __schema explorer, WebSocket & SSE streaming clients",
-      "Simulated Local Mock Server with parameterized routes & delay profiles",
-      "Zero-eval declarative JSONPath assertions (8 checks) & batch runner",
-      "OpenAPI 3.0/3.1 (JSON/YAML), Postman v2.1 & HAR 1.2 import/export",
-      "IndexedDB resilience, SHA-256 backup check, 7-locale i18n & ⌘K palette",
+      "38 tools to format, convert, encode, generate and test, nine of them for images",
+      "An API client with tabs, checks on the reply and code in several languages",
+      "GraphQL, WebSocket and Server-Sent Events, and a mock server for fake routes",
+      "Imports and exports Postman collections and HAR files, and reads OpenAPI",
+      "Press ⌘K to find any tool, page or saved item",
     ],
     technologies: [
-      { name: "React 19", icon: <FaReact />, role: "Workbench & 15 Tools" },
-      { name: "TypeScript", icon: <SiTypescript />, role: "Strict Services & AST" },
-      { name: "Vite 8", icon: <SiVite />, role: "Zero-Backend Bundle" },
-      { name: "Vitest", icon: <SiVitest />, role: "57 Unit & Interop Specs" },
-      { name: "OpenAPI / JSON", icon: <SiJson />, role: "Spec & HAR Interop" },
+      { name: "React 19", icon: <FaReact />, role: "The tools and pages" },
+      { name: "TypeScript", icon: <SiTypescript />, role: "The logic behind each tool" },
+      { name: "Vite 8", icon: <SiVite />, role: "A static site, with no server" },
+      { name: "Vitest", icon: <SiVitest />, role: "170 tests" },
+      { name: "OpenAPI and JSON", icon: <SiJson />, role: "Bringing work in and out" },
     ],
     visuals: [
       {
-        src: "/projects/devlab-api.webp",
-        width: 1600,
-        height: 1000,
-        alt: "DevLab (DevDesk) dark mode API Client interface displaying GET request builder, environment selector, query parameter toggles, and shortcuts",
-        caption: "Writing a request in the API client",
+        src: "/projects/devdesk-tools.webp",
+        width: 1440,
+        height: 900,
+        alt: "DevDesk home page: a search box above everyday tools in groups such as Format and convert, Images, and Encode and decode",
+        caption: "The home page, with every tool in its group",
+      },
+      {
+        src: "/projects/devdesk-api.webp",
+        width: 1440,
+        height: 900,
+        alt: "The DevDesk API client after sending a request, with two parameters on the left and a JSON reply with status 200 on the right",
+        caption: "A request and its reply in the API client",
       },
     ],
     architecture: [
       {
-        title: "The workbench",
+        title: "The tools",
         detail:
-          "React 19 + Vite 8 cockpit orchestrated via WorkspaceContext, keyboard-first Command Palette (⌘K), lazy tool registry, and native Intl 7-locale i18n.",
+          "One file per tool, loaded only when it is opened. A single list feeds the home page and the search.",
       },
       {
         title: "Sending requests",
         detail:
-          "Modular services isolating REST fetch execution, GraphQL query building via live __schema introspection, 500-frame capped WebSockets, and SSE listeners.",
-      },
-      {
-        title: "Checks and mock servers",
-        detail:
-          "Deterministic recursive JSONPath assertion evaluator, request chaining, batch runner with P95 latency metrics, and an honest in-browser parameterized mock router.",
+          "Requests go straight from the browser to the address you type. A request can also call a fake route from the mock server.",
       },
       {
         title: "Saving in the browser",
         detail:
-          "Versioned LocalStorage migrations (v1–v5) backed by IndexedDB emergency storage, Storage Quota Sentinel monitoring, and SHA-256 export checksums.",
+          "Everything is saved in localStorage, with snapshots in IndexedDB before an import or a restore. Two open windows stay in step.",
+      },
+      {
+        title: "Tests",
+        detail:
+          "170 tests cover the logic behind the tools. GitHub runs them with the lint and the build on every pull request.",
       },
     ],
     problemStatement:
-      "Traditional desktop API workbenches increasingly demand forced cloud accounts, remote workspace telemetry, and heavy Electron memory footprints just to test endpoints, mock APIs, or convert Postman and HAR traces.",
+      "Developers paste tokens, data and photos into a different website for every small job, and many API clients ask for an account before the first request.",
     solution:
-      "Built DevLab (published in source as DevDesk) as a privacy-first browser developer cockpit keeping 100% of environments, tokens, assertions, and mock routes inside the user's own runtime.",
+      "Built DevDesk as one calm place for those jobs. Files you open are read in the browser and never uploaded, and your work is saved on your own computer.",
     challenges: [
       {
-        title: "Zero-eval declarative assertion parser",
+        title: "Checking replies without eval",
         detail:
-          "Engineered recursive AST property traversal for nested JSONPath expressions and Postman dynamic macros without eval() or new Function().",
+          "Checks on a reply can look deep inside its JSON. A small reader follows the path step by step, so nothing a person types is ever run as code.",
       },
       {
-        title: "Storage resilience against quota overflow",
+        title: "Keeping secrets out of backups",
         detail:
-          "Built LRU request history pruning, IndexedDB overflow fallback (DevDeskEnterpriseDB), and token masking (Bearer/Authorization) in saved logs and backups.",
+          "One file decides what counts as a secret. Tokens and passwords are left out of the history and of exported backups, unless you choose to include them.",
       },
       {
-        title: "Honest browser mock simulation",
+        title: "Never losing saved work",
         detail:
-          "Designed parameterized route matching (/api/v1/users/:id), multi-status scenario toggling, and artificial latency cleanly inside browser boundaries.",
+          "Older data is converted when the app changes, and a snapshot of it is kept first. Data that can't be read is set aside for download, not overwritten.",
       },
     ],
   },
